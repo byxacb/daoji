@@ -1,0 +1,276 @@
+import { DatabaseSync } from "node:sqlite";
+import { promises as seedPromises } from "@/lib/data";
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { randomUUID, generateKeyPairSync, sign, verify, createHash, createPrivateKey, createPublicKey } from "node:crypto";
+
+const DATA_DIR = process.env.DATA_DIR || join(process.cwd(), "data");
+if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+
+const globalForDb = globalThis as unknown as { __djDb?: DatabaseSync };
+const db = globalForDb.__djDb ?? new DatabaseSync(join(DATA_DIR, "app.db"));
+globalForDb.__djDb = db;
+
+db.exec(`
+PRAGMA journal_mode = WAL;
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY, issuer TEXT NOT NULL, sub TEXT NOT NULL,
+  handle TEXT, name TEXT, avatar TEXT, created_at TEXT NOT NULL,
+  UNIQUE(issuer, sub)
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS login_attempts (
+  state TEXT PRIMARY KEY, verifier TEXT NOT NULL, return_to TEXT, expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS promises (
+  id TEXT PRIMARY KEY, title TEXT, issuer TEXT, issuer_meta TEXT, mode TEXT, category TEXT,
+  image TEXT, story TEXT, unit TEXT, price INTEGER, capacity INTEGER, claimed INTEGER DEFAULT 0,
+  deliver_at TEXT, deliver_note TEXT, risk TEXT, signature TEXT, public_key TEXT,
+  owner_user_id TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY, promise_id TEXT NOT NULL, user_id TEXT NOT NULL,
+  qty INTEGER NOT NULL, amount INTEGER NOT NULL,
+  external_order_id TEXT NOT NULL UNIQUE, rice_payment_id TEXT, checkout_url TEXT,
+  status TEXT NOT NULL DEFAULT 'pending', claim_code TEXT UNIQUE,
+  transaction_id TEXT UNIQUE, created_at TEXT NOT NULL, paid_at TEXT, fulfilled_at TEXT
+);
+CREATE TABLE IF NOT EXISTS order_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, type TEXT NOT NULL,
+  payload TEXT, created_at TEXT NOT NULL
+);
+`);
+
+type User = { id: string; issuer: string; sub: string; handle: string | null; name: string | null; avatar: string | null };
+type PromiseRow = Record<string, any>;
+
+export function getUser(id: string): User | null {
+  return (db.prepare("SELECT * FROM users WHERE id = ?").get(id) as User) ?? null;
+}
+
+export function getUserBySession(sessionId: string): User | null {
+  const row = db.prepare(
+    "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?"
+  ).get(sessionId, Date.now()) as User | undefined;
+  return row ?? null;
+}
+
+export function upsertSemiUser(issuer: string, sub: string, handle?: string | null, name?: string | null) {
+  const existing = db.prepare("SELECT * FROM users WHERE issuer = ? AND sub = ?").get(issuer, sub) as User | undefined;
+  if (existing) return existing;
+  const id = "u_" + randomUUID().replace(/-/g, "").slice(0, 16);
+  db.prepare("INSERT INTO users (id, issuer, sub, handle, name, avatar, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(id, issuer, sub, handle ?? null, name ?? null, null, new Date().toISOString());
+  return getUser(id)!;
+}
+
+export function ensureDemoUser() {
+  const existing = db.prepare("SELECT * FROM users WHERE issuer = 'demo' AND sub = 'demo'").get() as User | undefined;
+  if (existing) return existing;
+  const id = "u_demo";
+  db.prepare("INSERT INTO users (id, issuer, sub, handle, name, avatar, created_at) VALUES (?, 'demo', 'demo', ?, ?, NULL, ?)")
+    .run(id, "demo", "演示用户", new Date().toISOString());
+  return getUser(id)!;
+}
+
+export function createSession(userId: string) {
+  const id = randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, "");
+  const expires = Date.now() + 1000 * 60 * 60 * 24 * 30;
+  db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)").run(id, userId, expires);
+  return id;
+}
+
+export function saveLoginAttempt(state: string, verifier: string, returnTo: string) {
+  db.prepare("INSERT INTO login_attempts (state, verifier, return_to, expires_at) VALUES (?, ?, ?, ?)")
+    .run(state, verifier, returnTo, Date.now() + 10 * 60 * 1000);
+}
+
+export function takeLoginAttempt(state: string) {
+  const row = db.prepare("SELECT * FROM login_attempts WHERE state = ? AND expires_at > ?").get(state, Date.now()) as any;
+  if (!row) return null;
+  db.prepare("DELETE FROM login_attempts WHERE state = ?").run(state);
+  return row;
+}
+
+export function listPromises(): PromiseRow[] {
+  return db.prepare("SELECT * FROM promises ORDER BY created_at ASC").all() as PromiseRow[];
+}
+
+export function getPromiseById(id: string): PromiseRow | null {
+  return (db.prepare("SELECT * FROM promises WHERE id = ?").get(id) as PromiseRow) ?? null;
+}
+
+export function createPromise(p: PromiseRow) {
+  db.prepare(`INSERT INTO promises
+    (id, title, issuer, issuer_meta, mode, category, image, story, unit, price, capacity, claimed,
+     deliver_at, deliver_note, risk, signature, public_key, owner_user_id, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(p.id, p.title, p.issuer, p.issuer_meta, p.mode, p.category, p.image, p.story, p.unit,
+      p.price, p.capacity, p.deliver_at, p.deliver_note, p.risk, p.signature, p.public_key, p.owner_user_id, new Date().toISOString());
+}
+
+export function createOrder(input: { promiseId: string; userId: string; qty: number; amount: number }) {
+  const id = "ord_" + randomUUID().replace(/-/g, "").slice(0, 18);
+  const claimCode = "DJ-" + new Date().getFullYear() + "-" + String(Math.floor(Math.random() * 9000) + 1000);
+  db.prepare(`INSERT INTO orders (id, promise_id, user_id, qty, amount, external_order_id, status, claim_code, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)`)
+    .run(id, input.promiseId, input.userId, input.qty, input.amount, id, claimCode, new Date().toISOString());
+  return getOrder(id)!;
+}
+
+export function getOrder(id: string) {
+  return (db.prepare("SELECT * FROM orders WHERE id = ?").get(id) as any) ?? null;
+}
+
+export function getOrderByPaymentId(paymentId: string) {
+  return (db.prepare("SELECT * FROM orders WHERE rice_payment_id = ?").get(paymentId) as any) ?? null;
+}
+
+export function setOrderPayment(id: string, paymentId: string, checkoutUrl: string) {
+  db.prepare("UPDATE orders SET rice_payment_id = ?, checkout_url = ? WHERE id = ?").run(paymentId, checkoutUrl, id);
+}
+
+export function markOrderPaid(id: string, transactionId: string) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const order = getOrder(id);
+    if (!order) throw new Error("order not found");
+    if (order.status === "pending") {
+      db.prepare("UPDATE orders SET status = 'paid', transaction_id = ?, paid_at = ? WHERE id = ? AND status = 'pending'")
+        .run(transactionId, new Date().toISOString(), id);
+      db.prepare("UPDATE promises SET claimed = MIN(capacity, claimed + ?) WHERE id = ?").run(order.qty, order.promise_id);
+      db.prepare("INSERT INTO order_events (order_id, type, payload, created_at) VALUES (?, 'paid', ?, ?)")
+        .run(id, JSON.stringify({ transactionId }), new Date().toISOString());
+    }
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+  return getOrder(id);
+}
+
+export function fulfillOrder(id: string) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const order = getOrder(id);
+    if (!order) throw new Error("order not found");
+    if (order.status === "paid") {
+      db.prepare("UPDATE orders SET status = 'fulfilled', fulfilled_at = ? WHERE id = ? AND status = 'paid'")
+        .run(new Date().toISOString(), id);
+      db.prepare("INSERT INTO order_events (order_id, type, payload, created_at) VALUES (?, 'fulfilled', NULL, ?)")
+        .run(id, new Date().toISOString());
+    }
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+  return getOrder(id);
+}
+
+export function listOrdersForPromise(promiseId: string) {
+  return db.prepare("SELECT * FROM orders WHERE promise_id = ? ORDER BY created_at DESC").all(promiseId) as any[];
+}
+
+export function resetOrders() {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare("DELETE FROM order_events").run();
+    db.prepare("DELETE FROM orders").run();
+    db.prepare("UPDATE promises SET claimed = 0").run();
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+export function listOrdersWithBuyer(promiseId: string) {
+  return db.prepare(`SELECT o.*, u.handle, u.name FROM orders o
+    LEFT JOIN users u ON u.id = o.user_id
+    WHERE o.promise_id = ? ORDER BY o.created_at DESC`).all(promiseId) as any[];
+}
+
+export function orderStats(promiseId: string) {
+  const row = db.prepare(`SELECT
+      COALESCE(SUM(CASE WHEN status IN ('paid','fulfilled') THEN amount ELSE 0 END), 0) AS rice,
+      COALESCE(SUM(CASE WHEN status = 'fulfilled' THEN 1 ELSE 0 END), 0) AS fulfilled,
+      COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) AS pending,
+      COUNT(*) AS total
+    FROM orders WHERE promise_id = ?`).get(promiseId) as any;
+  return row;
+}
+
+// ---------- keys & signatures ----------
+function loadKeypair() {
+  const file = join(DATA_DIR, "promise-key.json");
+  if (existsSync(file)) {
+    const k = JSON.parse(readFileSync(file, "utf8"));
+    return { privateKey: k.privateKey, publicKey: k.publicKey };
+  }
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const k = {
+    privateKey: privateKey.export({ type: "pkcs8", format: "der" }).toString("base64"),
+    publicKey: publicKey.export({ type: "spki", format: "der" }).toString("base64"),
+  };
+  writeFileSync(file, JSON.stringify(k), { mode: 0o600 });
+  return k;
+}
+const keypair = loadKeypair();
+
+export function canonical(obj: Record<string, unknown>) {
+  const sort = (v: any): any => {
+    if (Array.isArray(v)) return v.map(sort);
+    if (v && typeof v === "object") {
+      return Object.keys(v).sort().reduce((acc: any, k) => { acc[k] = sort(v[k]); return acc; }, {});
+    }
+    return v;
+  };
+  return JSON.stringify(sort(obj));
+}
+
+export function signPromise(fields: Record<string, unknown>) {
+  const payload = canonical(fields);
+  const key = createPrivateKey({ key: Buffer.from(keypair.privateKey, "base64"), format: "der", type: "pkcs8" });
+  const sig = sign(null, Buffer.from(payload), key).toString("base64");
+  return { signature: sig, publicKey: keypair.publicKey };
+}
+
+export function verifyPromise(fields: Record<string, unknown>, signature: string, pub: string) {
+  try {
+    const key = createPublicKey({ key: Buffer.from(pub, "base64"), format: "der", type: "spki" });
+    return verify(null, Buffer.from(canonical(fields)), key, Buffer.from(signature, "base64"));
+  } catch {
+    return false;
+  }
+}
+
+export function publicKey() {
+  return keypair.publicKey;
+}
+
+export function fingerprint() {
+  return createHash("sha256").update(keypair.publicKey).digest("hex").slice(0, 16);
+}
+
+// ---------- seed ----------
+export function seed() {
+  const count = (db.prepare("SELECT COUNT(*) AS n FROM promises").get() as any).n;
+  if (count > 0) return;
+  const demo = ensureDemoUser();
+  for (const p of seedPromises) {
+    const sig = signPromise({ id: p.id, price: p.price, capacity: p.capacity, deliver_at: p.deliverAt });
+    createPromise({
+      id: p.id, title: p.title, issuer: p.issuer, issuer_meta: p.issuerMeta, mode: p.mode, category: p.category,
+      image: p.image, story: p.story, unit: p.unit, price: p.price, capacity: p.capacity,
+      deliver_at: p.deliverAt, deliver_note: p.deliverNote, risk: p.risk,
+      signature: sig.signature, public_key: sig.publicKey,
+      owner_user_id: p.id === "tomato-apeng" ? demo.id : null,
+    });
+  }
+}
+
+seed();

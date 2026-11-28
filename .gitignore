@@ -1,0 +1,9 @@
+node_modules/
+.next/
+site/data/
+site/.env.local
+site/.env*.local
+raw/
+shots/
+*.log
+.DS_Store
