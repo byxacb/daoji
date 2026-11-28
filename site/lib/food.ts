@@ -71,7 +71,7 @@ const seasonOf = (termId: string) => {
   return "winter";
 };
 
-export function daily(date = new Date("2026-11-28"), avoid: string[] = [], goal: Goal | "" = "") {
+export function daily(date = new Date("2026-11-28"), avoid: string[] = [], goal: Goal | "" = "", weatherOverride?: { place: string; date: string; temp: string; humidity: number; source: string }) {
   const term = termFor(date);
   const month = date.getMonth() + 1;
   const currentSeason = seasonOf(term.id);
@@ -99,7 +99,7 @@ export function daily(date = new Date("2026-11-28"), avoid: string[] = [], goal:
 
   return {
     term,
-    weather,
+    weather: weatherOverride ?? weather,
     month,
     dishes: picked,
     rationale: term.line,

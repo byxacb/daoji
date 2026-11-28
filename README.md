@@ -20,7 +20,7 @@
 
 ## 技术
 
-Next.js 16（App Router）+ React 19 + Tailwind v4 + node:sqlite。Semi OAuth 2.0 + PKCE(S256) 与 Rice 支付都是真实适配器；没有凭证时自动演示身份/演示收银台。Ed25519 签名凭证、订单幂等、同桌码核销。LLM 用 Pollinations（失败走模板）；天气用 Open-Meteo（失败走内置）。
+Next.js 16（App Router）+ React 19 + Tailwind v4 + node:sqlite。Semi OAuth 2.0 + PKCE(S256) 与 Rice 支付都是真实适配器；没有凭证时自动演示身份/演示收银台。Ed25519 签名凭证、订单幂等、同桌码核销。LLM 用 Pollinations（免费端点约 1 次/45 秒，失败走模板）；天气用 Open-Meteo（失败走季节常年）。
 
 ## 快速开始
 

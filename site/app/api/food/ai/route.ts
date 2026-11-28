@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (Number.isNaN(d.getTime())) return NextResponse.json({ error: "invalid_date" }, { status: 400 });
   const weather = await getWeather(date);
   const base = whyToday(d, avoid, weather, goal);
-  const key = date + "|" + avoid.join(",");
+  const key = date + "|" + avoid.join(",") + "|" + goal;
   if (cache.has(key)) return NextResponse.json(cache.get(key));
 
   const facts = {
@@ -33,24 +33,30 @@ export async function POST(req: Request) {
 4) 不要编造事实；只能用给定事实。
 事实：${JSON.stringify(facts)}`;
 
-  try {
+  async function run(model: string, ms: number) {
     const res = await fetch("https://text.pollinations.ai/openai", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        model: "openai",
+        model,
         messages: [{ role: "user", content: prompt }],
-        temperature: 0.5,
+        temperature: 0.4,
         max_tokens: 500,
       }),
-      signal: AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(ms),
       cache: "no-store",
     });
     if (!res.ok) throw new Error("llm");
     const raw = (await res.json())?.choices?.[0]?.message?.content ?? "";
     const start = raw.indexOf("{");
     const end = raw.lastIndexOf("}");
-    const parsed = JSON.parse(raw.slice(start, end + 1));
+    return JSON.parse(raw.slice(start, end + 1));
+  }
+
+  try {
+    let parsed: any;
+    try { parsed = await run("openai", 20000); }
+    catch { parsed = await run("openai-fast", 15000); }
     const out = {
       ok: true,
       note: String(parsed.note || "").slice(0, 220),

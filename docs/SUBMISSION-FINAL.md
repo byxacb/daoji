@@ -56,7 +56,7 @@
 - Rice：建单 → 303 → 回跳 rice_order_id → 服务端查单 → 五重核对（id/external_order_id/point_id/amount/status + transaction_id）→ 唯一交付。
 - 没有凭证时：演示身份 + 演示收银台；切真实只改 env（APP_BASE_URL 运行时，换隧道不用重新 build）。
 - Ed25519 canonical JSON 凭证；同桌码一桌一次；订单/领取码唯一约束。
-- 内容：LLM 只组织语言；证据层与数字由代码给；失败模板兜底。
+- 内容：LLM 只组织语言；证据层与数字由代码给。免费端点约 1 次/45 秒，已做缓存与模板兜底。
 
 ## 7 验证
 
