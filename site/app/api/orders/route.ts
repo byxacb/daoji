@@ -3,9 +3,19 @@ import { currentUser } from "@/lib/auth";
 import { createOrder, getPromiseById, setOrderPayment } from "@/lib/db";
 import { createIntent } from "@/lib/rice";
 
+const hits = new Map<string, number[]>();
+function limited(key: string) {
+  const now = Date.now();
+  const arr = (hits.get(key) || []).filter((t) => now - t < 60_000);
+  arr.push(now);
+  hits.set(key, arr);
+  return arr.length > 10;
+}
+
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "login_required", login: "/login" }, { status: 401 });
+  if (limited(user.id)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
   const body = await req.json().catch(() => null);
   const promiseId = String(body?.promiseId || "");

@@ -49,5 +49,6 @@ export function verifyIntent(intent: Intent, order: { id: string; amount: number
   if (intent.id !== order.rice_payment_id) return false;
   if (Number(intent.amount) !== order.amount) return false;
   if (process.env.RICE_POINT_ID && (intent as any).point_id && (intent as any).point_id !== process.env.RICE_POINT_ID) return false;
+  if (process.env.RICE_PAYEE_ACCOUNT_ID && (intent as any).payee_account_id && (intent as any).payee_account_id !== process.env.RICE_PAYEE_ACCOUNT_ID) return false;
   return intent.status === "succeeded" && Boolean(intent.transaction_id);
 }

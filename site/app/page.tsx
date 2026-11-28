@@ -1,10 +1,36 @@
 import Link from "next/link";
-import { promises, network, fmt } from "@/lib/data";
+import { promises as seedPromises, network, fmt, type Mode, type PromiseItem } from "@/lib/data";
 import { PromiseCard } from "@/components/promise-card";
-
-const featured = promises[0];
+import { listPromises } from "@/lib/db";
 
 export default function Home() {
+  const rows = listPromises();
+  const promises: PromiseItem[] = rows.length
+    ? rows.map((r) => {
+        const seed = seedPromises.find((s) => s.id === r.id);
+        return {
+          id: r.id,
+          title: r.title,
+          issuer: r.issuer,
+          issuerMeta: r.issuer_meta,
+          mode: r.mode as Mode,
+          category: r.category,
+          image: r.image,
+          story: r.story,
+          unit: r.unit,
+          price: Number(r.price),
+          capacity: Number(r.capacity),
+          claimed: Number(r.claimed),
+          deliverAt: r.deliver_at,
+          deliverNote: r.deliver_note,
+          risk: r.risk,
+          signature: r.signature,
+          updates: seed?.updates ?? [],
+          fulfilled: 0,
+        };
+      })
+    : seedPromises;
+  const featured = promises[0];
   return (
     <>
       <section className="container" style={{ paddingTop: 60, paddingBottom: 30 }}>
