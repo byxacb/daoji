@@ -75,6 +75,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <input type="hidden" name="next" value={next} />
               <button className="btn" style={{ width: "100%" }}>以演示用户继续</button>
             </form>
+            <a href={"/auth/demo?as=helper&next=" + encodeURIComponent(next)} className="btn btn-sm btn-ghost" style={{ marginTop: 8 }}>
+              以协助者身份进入
+            </a>
           </div>
         </div>
       )}

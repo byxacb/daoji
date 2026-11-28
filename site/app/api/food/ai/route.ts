@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { whyToday } from "@/lib/why";
+import { getWeather } from "@/lib/weather";
 
 const cache = new Map<string, any>();
 
@@ -7,9 +8,11 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const date = String(body?.date || "2026-11-28");
   const avoid = Array.isArray(body?.avoid) ? body.avoid.map(String).slice(0, 6) : [];
+  const goal = ["calcium", "iron", "fiber", "protein", "lowfat"].includes(body?.goal) ? body.goal : "";
   const d = new Date(date + "T12:00:00+08:00");
   if (Number.isNaN(d.getTime())) return NextResponse.json({ error: "invalid_date" }, { status: 400 });
-  const base = whyToday(d, avoid);
+  const weather = await getWeather(date);
+  const base = whyToday(d, avoid, weather, goal);
   const key = date + "|" + avoid.join(",");
   if (cache.has(key)) return NextResponse.json(cache.get(key));
 

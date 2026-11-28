@@ -4,10 +4,11 @@ import { useState } from "react";
 
 const places = ["寂照庵", "慈缘斋", "无相颂", "素方舟", "北门市场", "家里"];
 
-export function SeatForm() {
-  const [place, setPlace] = useState(places[0]);
-  const [mode, setMode] = useState("hefu");
-  const [dish, setDish] = useState("豌豆尖豆腐汤");
+export function SeatForm({ initialPlace, initialDish, initialMode }: { initialPlace?: string; initialDish?: string; initialMode?: string } = {}) {
+  const options = initialPlace && !places.includes(initialPlace) ? [initialPlace, ...places] : places;
+  const [place, setPlace] = useState(initialPlace || places[0]);
+  const [mode, setMode] = useState(initialMode === "liuxi" ? "liuxi" : "hefu");
+  const [dish, setDish] = useState(initialDish || "豌豆尖豆腐汤");
   const [at, setAt] = useState("2026-11-30 12:00");
   const [note, setNote] = useState("今天多做了一份，留给你。");
   const [busy, setBusy] = useState(false);
@@ -46,7 +47,7 @@ export function SeatForm() {
         <label>
           <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 6 }}>在哪</div>
           <select className="field" value={place} onChange={(e) => setPlace(e.target.value)}>
-            {places.map((p) => <option key={p} value={p}>{p}</option>)}
+            {options.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </label>
         <label>

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { daily } from "@/lib/food";
-import { checkinCount, listCheckins } from "@/lib/db";
+import { checkinCount, getRewardForUser, listCheckins } from "@/lib/db";
 import { CheckinForm } from "@/components/checkin-form";
+import { ClaimReward } from "@/components/claim-reward";
 
-export default async function CheckinPage() {
+export default async function CheckinPage({ searchParams }: { searchParams: Promise<{ dish?: string; place?: string }> }) {
+  const sp = await searchParams;
   const user = await currentUser();
   if (!user) {
     return (
@@ -22,6 +24,7 @@ export default async function CheckinPage() {
   const since = new Date(Date.now() - 6 * 86400_000).toISOString().slice(0, 10);
   const count = checkinCount(user.id, since);
   const recent = listCheckins(user.id, 7);
+  const reward = getRewardForUser(user.id);
 
   return (
     <div className="container" style={{ paddingTop: 40, paddingBottom: 80, maxWidth: 860 }}>
@@ -42,8 +45,18 @@ export default async function CheckinPage() {
         ))}
       </div>
 
+      <div style={{ marginTop: 18, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 18, flexWrap: "wrap", border: "1px dashed rgba(23,25,26,.22)", padding: "14px 18px", background: "rgba(255,253,246,.5)" }}>
+        <div>
+          <div className="eyebrow">七日奖励 · 节点赞助</div>
+          <p style={{ fontSize: 11, color: "var(--muted)", margin: "4px 0 0", lineHeight: 1.8 }}>
+            连续 7 天盖章，换一份当季菜/菜盒；一码一次，不兑现。
+          </p>
+        </div>
+        {count >= 7 ? <ClaimReward initialCode={reward?.code} /> : <div style={{ fontSize: 12, color: "var(--muted)" }}>还差 {7 - count} 天</div>}
+      </div>
+
       <div style={{ marginTop: 26 }}>
-        <CheckinForm dishes={day.dishes.map((d) => d.name)} date={today} />
+        <CheckinForm dishes={day.dishes.map((d) => d.name)} date={today} initialDish={sp.dish} initialPlace={sp.place} />
       </div>
 
       <div style={{ marginTop: 34 }}>

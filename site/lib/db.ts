@@ -54,6 +54,16 @@ CREATE TABLE IF NOT EXISTS seats (
   code TEXT PRIMARY KEY, giver_id TEXT NOT NULL, place TEXT, dish TEXT,
   at TEXT, note TEXT, claimer_id TEXT, claimed_at TEXT, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS needs (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL,
+  detail TEXT, place TEXT, window TEXT, status TEXT NOT NULL DEFAULT 'open',
+  helper_id TEXT, created_at TEXT NOT NULL, completed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS rewards (
+  code TEXT PRIMARY KEY, user_id TEXT NOT NULL, source TEXT NOT NULL,
+  label TEXT, created_at TEXT NOT NULL, redeemed_at TEXT,
+  UNIQUE(user_id, source)
+);
 
 `);
 
@@ -84,12 +94,15 @@ export function upsertSemiUser(issuer: string, sub: string, handle?: string | nu
   return getUser(id)!;
 }
 
-export function ensureDemoUser() {
-  const existing = db.prepare("SELECT * FROM users WHERE issuer = 'demo' AND sub = 'demo'").get() as User | undefined;
+export function ensureDemoUser(kind: "demo" | "helper" = "demo") {
+  const sub = kind === "helper" ? "demo-helper" : "demo";
+  const id = kind === "helper" ? "u_helper" : "u_demo";
+  const handle = kind === "helper" ? "helper" : "demo";
+  const name = kind === "helper" ? "协助者" : "演示用户";
+  const existing = db.prepare("SELECT * FROM users WHERE issuer = 'demo' AND sub = ?").get(sub) as User | undefined;
   if (existing) return existing;
-  const id = "u_demo";
-  db.prepare("INSERT INTO users (id, issuer, sub, handle, name, avatar, created_at) VALUES (?, 'demo', 'demo', ?, ?, NULL, ?)")
-    .run(id, "demo", "演示用户", new Date().toISOString());
+  db.prepare("INSERT INTO users (id, issuer, sub, handle, name, avatar, created_at) VALUES (?, 'demo', ?, ?, ?, NULL, ?)")
+    .run(id, sub, handle, name, new Date().toISOString());
   return getUser(id)!;
 }
 
@@ -262,6 +275,64 @@ export function redeemSeat(tableCode: string) {
 export function setReturnGift(code: string, gift: string) {
   db.prepare("UPDATE seats SET return_gift = ? WHERE code = ?").run(gift, code);
   return getSeat(code);
+}
+
+export function createNeed(input: { userId: string; title: string; detail?: string; place?: string; window?: string }) {
+  const id = "nd_" + randomUUID().slice(0, 8);
+  db.prepare("INSERT INTO needs (id, user_id, title, detail, place, window, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(id, input.userId, input.title, input.detail ?? null, input.place ?? null, input.window ?? null, new Date().toISOString());
+  return getNeed(id)!;
+}
+
+export function getNeed(id: string) {
+  return (db.prepare("SELECT * FROM needs WHERE id = ?").get(id) as any) ?? null;
+}
+
+export function listNeeds(limit = 50) {
+  return (db.prepare("SELECT * FROM needs ORDER BY created_at DESC LIMIT ?").all(limit) as any[]).map((r) => ({ ...r }));
+}
+
+export function acceptNeed(id: string, userId: string) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const need = getNeed(id);
+    if (!need) { db.exec("ROLLBACK"); return { error: "not_found" as const }; }
+    if (need.status !== "open") { db.exec("ROLLBACK"); return { error: "taken" as const }; }
+    if (need.user_id === userId) { db.exec("ROLLBACK"); return { error: "own" as const }; }
+    const res = db.prepare("UPDATE needs SET status = 'accepted', helper_id = ? WHERE id = ? AND status = 'open'").run(userId, id);
+    if (!res.changes) { db.exec("ROLLBACK"); return { error: "taken" as const }; }
+    db.exec("COMMIT");
+    return { ok: true as const, need: getNeed(id) };
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+export function getRewardForUser(userId: string, source = "seven-day") {
+  return (db.prepare("SELECT * FROM rewards WHERE user_id = ? AND source = ?").get(userId, source) as any) ?? null;
+}
+
+export function claimSevenDayReward(userId: string) {
+  const since = new Date(Date.now() - 6 * 86400_000).toISOString().slice(0, 10);
+  const count = checkinCount(userId, since);
+  if (count < 7) return { error: "not_enough" as const, count };
+  const existing = getRewardForUser(userId);
+  if (existing) return { ok: true as const, reward: existing, already: true };
+  const code = "SG-" + makeCode().split("-")[1];
+  db.prepare("INSERT INTO rewards (code, user_id, source, label, created_at) VALUES (?, ?, 'seven-day', ?, ?)")
+    .run(code, userId, "七日素光 · 节点菜盒/一份当季菜", new Date().toISOString());
+  return { ok: true as const, reward: getRewardForUser(userId), already: false };
+}
+
+export function completeNeed(id: string, userId: string) {
+  const need = getNeed(id);
+  if (!need) return { error: "not_found" as const };
+  if (need.status !== "accepted") return { error: "not_accepted" as const };
+  if (need.user_id !== userId && need.helper_id !== userId) return { error: "forbidden" as const };
+  db.prepare("UPDATE needs SET status = 'done', completed_at = ? WHERE id = ? AND status = 'accepted'")
+    .run(new Date().toISOString(), id);
+  return { ok: true as const, need: getNeed(id) };
 }
 
 export function seatMatched(seat: any) {

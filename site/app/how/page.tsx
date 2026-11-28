@@ -126,7 +126,7 @@ export default function HowPage() {
       </section>
 
       <div style={{ marginTop: 48, display: "flex", gap: 12, flexWrap: "wrap" }}>
-        <Link href="/#promises" className="btn btn-primary">看这一季的承诺</Link>
+        <Link href="/market#promises" className="btn btn-primary">看这一季的承诺</Link>
         <Link href="/ledger" className="btn">打开账本</Link>
         <Link href="/console/new" className="btn btn-ghost">我是发布者</Link>
       </div>

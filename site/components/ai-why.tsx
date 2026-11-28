@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function AiWhy({ date }: { date: string }) {
+export function AiWhy({ date, avoid = [], goal = "" }: { date: string; avoid?: string[]; goal?: string }) {
   const [note, setNote] = useState("");
   const [why, setWhy] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -15,7 +15,7 @@ export function AiWhy({ date }: { date: string }) {
       const res = await fetch("/api/food/ai", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ date }),
+        body: JSON.stringify({ date, avoid, goal }),
       });
       const data = await res.json();
       if (!data?.ok) setFailed(true);

@@ -29,7 +29,7 @@ export default async function ClaimByCode({ params }: { params: Promise<{ code: 
             {isMine ? "这是你的。" : row.claimed_by ? "这份已经名花有主。" : "有人给你留了一份。"}
           </h1>
         </div>
-        <Link href="/#promises" className="btn btn-sm">逛逛</Link>
+        <Link href="/market#promises" className="btn btn-sm">逛逛</Link>
       </div>
 
       <div className="deed">

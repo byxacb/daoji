@@ -56,7 +56,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
             {status === "fulfilled" ? "这一份，已经兑现。" : "这是你的凭证。"}
           </h1>
         </div>
-        <Link href="/#promises" className="btn btn-sm">再逛逛</Link>
+        <Link href="/market#promises" className="btn btn-sm">再逛逛</Link>
       </div>
 
       <div className="deed">

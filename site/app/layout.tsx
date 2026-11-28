@@ -4,8 +4,8 @@ import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "稻季 · 用稻米，认领一季",
-  description: "把每一份收成、每一间房、每一堂课，变成一张有限、可验证的承诺。乡建 DAO 社区经济实验。",
+  title: "食光 · 苍洱素行",
+  description: "24 节气食养助手、三条大理素食路线、一席与互助。乡建 DAO · 大理。",
 };
 
 async function Nav() {
@@ -13,13 +13,16 @@ async function Nav() {
   return (
     <header className="nav">
       <div className="container nav-inner">
-        <Link href="/" className="brand" aria-label="稻季首页">
-          <span className="brand-mark">稻</span>
-          <span className="brand-name">稻季</span>
-          <span className="tag" style={{ marginLeft: 8 }}>乡建 DAO</span>
+        <Link href="/" className="brand" aria-label="食光首页">
+          <span className="brand-mark">食</span>
+          <span className="brand-name">食光</span>
+          <span className="tag" style={{ marginLeft: 8 }}>苍洱素行</span>
         </Link>
         <nav className="nav-links" aria-label="主导航">
-          <Link href="/#promises">在售承诺</Link>
+          <Link href="/market#promises">承诺市集</Link>
+          <Link href="/today">今日食养</Link>
+          <Link href="/route">素食文旅</Link>
+          <Link href="/help">互助</Link>
           <Link href="/ledger">承诺账本</Link>
           <Link href="/how">为什么是承诺</Link>
           <Link href="/console">发布者台</Link>
@@ -33,7 +36,7 @@ async function Nav() {
           ) : (
             <Link href="/login" className="btn btn-sm btn-ghost">登录</Link>
           )}
-          <Link href="/console/new" className="btn btn-sm btn-primary">发布一份承诺</Link>
+          <Link href="/seat/new" className="btn btn-sm btn-primary">留一席</Link>
         </div>
       </div>
     </header>
@@ -46,19 +49,22 @@ function Footer() {
       <div className="container grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="brand" style={{ marginBottom: 14 }}>
-            <span className="brand-mark">稻</span>
-            <span className="brand-name">稻季</span>
+            <span className="brand-mark">食</span>
+            <span className="brand-name">食光</span>
           </div>
           <p className="muted" style={{ fontSize: 13, lineHeight: 1.8, maxWidth: 360 }}>
-            一个关于「承诺」的开源实验：让社区里的稻米，重新对应到具体的收成、房间与课程。
-            不涉及法币兑换，不做平台资金池。
+            一间只有六个展柜的私人博物馆：每天只开一个，展完就吃掉。
+            24 节气食养、三条大理素食路线、一席与互助；不碰资金池。
           </p>
         </div>
         <div style={{ fontSize: 13, lineHeight: 2.1 }}>
           <div className="eyebrow" style={{ marginBottom: 10 }}>产品</div>
-          <div><Link href="/#promises">在售承诺</Link></div>
-          <div><Link href="/ledger">承诺账本</Link></div>
-          <div><Link href="/console">发布者台</Link></div>
+          <div><Link href="/today">今日食养</Link></div>
+          <div><Link href="/route">素食文旅</Link></div>
+          <div><Link href="/map">苍洱地图</Link></div>
+          <div><Link href="/seat/new">留一席</Link></div>
+          <div><Link href="/help">互助</Link></div>
+          <div><Link href="/market#promises">承诺市集</Link></div>
         </div>
         <div style={{ fontSize: 13, lineHeight: 2.1 }}>
           <div className="eyebrow" style={{ marginBottom: 10 }}>关于</div>
@@ -68,7 +74,7 @@ function Footer() {
         </div>
       </div>
       <div className="container" style={{ marginTop: 36, paddingTop: 18, borderTop: "1px solid var(--line)", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", fontSize: 11, color: "var(--muted)" }}>
-        <span>数据来自乡建 DAO 公开接口，截至 2026-11-28 14:00；演示期使用测试稻米。</span>
+        <span>食材/地点/价格采集 2026-11-28，以现场为准；演示期使用测试身份与测试稻米。</span>
         <span>不兑法币 · 不抽成 · 不碰用户资金</span>
       </div>
     </footer>

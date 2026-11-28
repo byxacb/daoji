@@ -36,7 +36,7 @@ export default async function PromisePage({ params }: { params: Promise<{ id: st
     <article className="container" style={{ paddingTop: 28, paddingBottom: 70 }}>
       <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 26 }}>
         <Link href="/">稻季</Link> <span style={{ opacity: .4 }}>/</span>{" "}
-        <Link href="/#promises">在售承诺</Link> <span style={{ opacity: .4 }}>/</span>{" "}
+        <Link href="/market#promises">在售承诺</Link> <span style={{ opacity: .4 }}>/</span>{" "}
         <span>{modeLabel[p.mode]}</span>
       </div>
 

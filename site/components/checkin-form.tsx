@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function CheckinForm({ dishes, date }: { dishes: string[]; date: string }) {
+export function CheckinForm({ dishes, date, initialDish, initialPlace }: { dishes: string[]; date: string; initialDish?: string; initialPlace?: string }) {
   const router = useRouter();
-  const [dish, setDish] = useState(dishes[0] ?? "");
-  const [place, setPlace] = useState("");
+  const [dish, setDish] = useState(initialDish || dishes[0] || "");
+  const [place, setPlace] = useState(initialPlace || "");
   const [note, setNote] = useState("");
   const [photo, setPhoto] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,6 +53,7 @@ export function CheckinForm({ dishes, date }: { dishes: string[]; date: string }
     <div className="card" style={{ padding: 24 }}>
       <div style={{ fontSize: 11, color: "var(--muted)" }}>今天吃了什么</div>
       <select className="field" value={dish} onChange={(e) => setDish(e.target.value)} style={{ marginTop: 8 }}>
+        {initialDish && !dishes.includes(initialDish) && <option value={initialDish}>{initialDish}</option>}
         {dishes.map((d) => <option key={d} value={d}>{d}</option>)}
         <option value="自己做的">自己做的</option>
       </select>
