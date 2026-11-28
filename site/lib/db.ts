@@ -41,6 +41,10 @@ CREATE TABLE IF NOT EXISTS order_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, type TEXT NOT NULL,
   payload TEXT, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS claim_codes (
+  code TEXT PRIMARY KEY, order_id TEXT NOT NULL,
+  claimed_by TEXT, claimed_at TEXT, created_at TEXT NOT NULL
+);
 `);
 
 type User = { id: string; issuer: string; sub: string; handle: string | null; name: string | null; avatar: string | null };
@@ -132,6 +136,54 @@ export function setOrderPayment(id: string, paymentId: string, checkoutUrl: stri
   db.prepare("UPDATE orders SET rice_payment_id = ?, checkout_url = ? WHERE id = ?").run(paymentId, checkoutUrl, id);
 }
 
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function makeCode() {
+  let s = "";
+  for (let i = 0; i < 8; i++) s += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+  return "DJ-" + s.slice(0, 4) + "-" + s.slice(4);
+}
+
+export function ensureClaimCodes(orderId: string) {
+  const order = getOrder(orderId);
+  if (!order) return;
+  const existing = db.prepare("SELECT COUNT(*) AS n FROM claim_codes WHERE order_id = ?").get(orderId) as any;
+  const need = Number(order.qty) - Number(existing.n);
+  for (let i = 0; i < need; i++) {
+    for (let tries = 0; tries < 5; tries++) {
+      const code = makeCode();
+      const res = db.prepare("INSERT OR IGNORE INTO claim_codes (code, order_id, created_at) VALUES (?, ?, ?)")
+        .run(code, orderId, new Date().toISOString());
+      if (res.changes) break;
+    }
+  }
+}
+
+export function listClaimCodes(orderId: string) {
+  return db.prepare(`SELECT c.*, u.handle FROM claim_codes c
+    LEFT JOIN users u ON u.id = c.claimed_by
+    WHERE c.order_id = ? ORDER BY c.created_at ASC`).all(orderId) as any[];
+}
+
+export function getClaimCode(code: string) {
+  return (db.prepare("SELECT * FROM claim_codes WHERE code = ?").get(code) as any) ?? null;
+}
+
+export function takeClaimCode(code: string, userId: string) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const row = getClaimCode(code);
+    if (!row) { db.exec("ROLLBACK"); return { error: "not_found" as const }; }
+    if (row.claimed_by && row.claimed_by !== userId) { db.exec("ROLLBACK"); return { error: "claimed" as const }; }
+    db.prepare("UPDATE claim_codes SET claimed_by = COALESCE(claimed_by, ?), claimed_at = COALESCE(claimed_at, ?) WHERE code = ?")
+      .run(userId, new Date().toISOString(), code);
+    db.exec("COMMIT");
+    return { ok: true as const, row: getClaimCode(code) };
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
 export function markOrderPaid(id: string, transactionId: string) {
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -143,6 +195,7 @@ export function markOrderPaid(id: string, transactionId: string) {
       db.prepare("UPDATE promises SET claimed = MIN(capacity, claimed + ?) WHERE id = ?").run(order.qty, order.promise_id);
       db.prepare("INSERT INTO order_events (order_id, type, payload, created_at) VALUES (?, 'paid', ?, ?)")
         .run(id, JSON.stringify({ transactionId }), new Date().toISOString());
+      ensureClaimCodes(id);
     }
     db.exec("COMMIT");
   } catch (e) {
@@ -179,6 +232,7 @@ export function resetOrders() {
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("DELETE FROM order_events").run();
+    db.prepare("DELETE FROM claim_codes").run();
     db.prepare("DELETE FROM orders").run();
     db.prepare("UPDATE promises SET claimed = 0").run();
     db.exec("COMMIT");

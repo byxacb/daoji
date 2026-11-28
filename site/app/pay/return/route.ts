@@ -22,5 +22,6 @@ export async function GET(req: Request) {
       // 保持 pending，让用户从凭证页重试或后台对账
     }
   }
-  return NextResponse.redirect(new URL("/claim/" + order.id, req.url), 303);
+  const dest = Number(order.qty) > 1 ? "/console?paid=" + order.id : "/claim/" + order.id;
+  return NextResponse.redirect(new URL(dest, req.url), 303);
 }

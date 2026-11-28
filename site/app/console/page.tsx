@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { currentUser, requestBase } from "@/lib/auth";
-import { getPromiseById, listOrdersWithBuyer, orderStats } from "@/lib/db";
+import { getPromiseById, listClaimCodes, listOrdersWithBuyer, orderStats } from "@/lib/db";
 import { FulfillTable } from "@/components/fulfill-table";
 import { ShareCard } from "@/components/share-card";
+import { CodeList } from "@/components/code-list";
 
 
 
-export default async function Console() {
+export default async function Console({ searchParams }: { searchParams: Promise<{ paid?: string }> }) {
+  const sp = await searchParams;
   const user = await currentUser();
   const promise = getPromiseById("tomato-apeng");
 
@@ -47,6 +49,7 @@ export default async function Console() {
   }));
   const paid = Number(stats.total || 0) - Number(stats.fulfilled || 0) - Number(stats.pending || 0);
   const base = await requestBase();
+  const bulkOrders = listOrdersWithBuyer(promise.id).filter((o) => Number(o.qty) > 1 && (o.status === "paid" || o.status === "fulfilled"));
   const shareText = promise.title + "。" + promise.story.slice(0, 48) + " " + promise.unit + "换 " + promise.price + " 稻米，" + promise.deliver_note + "。还剩 " + Math.max(0, promise.capacity - promise.claimed) + " 份。\n" + base + "/p/" + promise.id;
 
   return (
@@ -65,6 +68,12 @@ export default async function Console() {
           <Link href="/console/new" className="btn btn-sm btn-primary">+ 新建承诺</Link>
         </div>
       </div>
+
+      {sp.paid && (
+        <div style={{ marginTop: 18, background: "rgba(30,91,67,.08)", border: "1px solid rgba(30,91,67,.25)", borderRadius: 12, padding: "12px 16px", fontSize: 13 }}>
+          已支付：{bulkOrders.find((o) => o.id === sp.paid)?.qty || 0} 个领取码已生成。往下翻，复制给成员。
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-4" style={{ marginTop: 28 }}>
         {[
@@ -86,6 +95,31 @@ export default async function Console() {
           <p style={{ fontSize: 11, color: "var(--muted)", margin: "12px 4px 0", lineHeight: 1.8 }}>
             核销只改承诺状态，不动稻米账本；稻米在付款时已直达你的收款钱包。
           </p>
+
+          {bulkOrders.length > 0 && (
+            <div style={{ marginTop: 20, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
+              <div className="eyebrow">领取码 · 发给成员</div>
+              {bulkOrders.map((o) => (
+                <div key={o.id} style={{ marginTop: 14 }}>
+                  <div style={{ fontSize: 12, marginBottom: 8 }}>
+                    订单 {o.claim_code} · {o.qty} 份 · {o.status === "fulfilled" ? "已兑现" : "待交付"}
+                  </div>
+                  <CodeList
+                    base={base}
+                    codes={listClaimCodes(o.id).map((c) => ({
+                      code: String(c.code),
+                      claimed_by: c.claimed_by ? String(c.claimed_by) : null,
+                      handle: c.handle ? String(c.handle) : null,
+                    }))}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div style={{ display: "flex", gap: 8, marginTop: 18, flexWrap: "wrap" }}>
+            <a href="/console/bulk" className="btn btn-sm">批量采购 / 发给成员</a>
+          </div>
         </div>
 
         <div>
