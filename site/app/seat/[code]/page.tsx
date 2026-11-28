@@ -38,7 +38,7 @@ export default async function SeatPage({ params, searchParams }: { params: Promi
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
             <div>
               <div className="serif" style={{ fontSize: 26, letterSpacing: ".12em" }}>一席</div>
-              <div className="mono" style={{ fontSize: 9, letterSpacing: ".16em", color: "rgba(246,241,228,.6)", marginTop: 4 }}>YI XI · {seat.code}</div>
+              <div className="mono" style={{ fontSize: 9, letterSpacing: ".16em", color: "rgba(246,241,228,.6)", marginTop: 4 }}>YI XI · {seat.code} · {seat.mode === "liuxi" ? "留席" : "合符"}</div>
             </div>
             <div className="mono" style={{ fontSize: 10, color: "rgba(246,241,228,.6)", textAlign: "right" }}>
               {seat.at || "时间待约"}<br />{seat.place}
@@ -61,6 +61,24 @@ export default async function SeatPage({ params, searchParams }: { params: Promi
             <div dangerouslySetInnerHTML={{ __html: qr }} style={{ width: 132, height: 132, background: "#fffdf6", padding: 6 }} />
           </div>
         </div>
+
+        {matched && seat.table_code && (
+          <div style={{ marginTop: 20, border: "1px dashed rgba(43,33,24,.35)", padding: "16px 18px", background: "rgba(255,253,246,.6)" }}>
+            <div className="eyebrow">同桌码 · 给店员扫</div>
+            <div className="mono" style={{ fontSize: 26, letterSpacing: ".12em", marginTop: 4 }}>{seat.table_code}</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4, lineHeight: 1.8 }}>
+              两半都打开了才会出现。到店把此码给店员；一桌一次，核销作废。
+              {seat.redeemed_at ? "（已核销）" : ""}
+              {" "}<Link href={"/redeem/" + seat.table_code} style={{ textDecoration: "underline" }}>店员核销页</Link>
+            </div>
+          </div>
+        )}
+
+        {seat.return_gift && (
+          <p style={{ fontSize: 12, color: "var(--seal)", marginTop: 12, lineHeight: 1.9 }}>
+            回礼：{seat.return_gift}
+          </p>
+        )}
 
         <div style={{ marginTop: 22, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
           {half && <span className={matched ? "tag tag-green" : "tag"}>{matched ? "已合" : "半符 · 等另一半"}</span>}

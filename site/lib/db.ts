@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS seats (
 
 `);
 
-for (const col of ["half_a_at", "half_b_at"]) {
+for (const col of ["half_a_at", "half_b_at", "table_code", "redeemed_at", "return_gift", "mode"]) {
   try { db.exec("ALTER TABLE seats ADD COLUMN " + col + " TEXT"); } catch {}
 }
 
@@ -218,10 +218,10 @@ export function checkinCount(userId: string, sinceDate: string) {
   return Number(row?.n ?? 0);
 }
 
-export function createSeat(input: { giverId: string; place: string; dish: string; at?: string; note?: string }) {
+export function createSeat(input: { giverId: string; place: string; dish: string; at?: string; note?: string; mode?: string }) {
   const code = "YX-" + makeCode().split("-")[1];
-  db.prepare("INSERT INTO seats (code, giver_id, place, dish, at, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .run(code, input.giverId, input.place, input.dish, input.at ?? null, input.note ?? null, new Date().toISOString());
+  db.prepare("INSERT INTO seats (code, giver_id, place, dish, at, note, mode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(code, input.giverId, input.place, input.dish, input.at ?? null, input.note ?? null, input.mode ?? "hefu", new Date().toISOString());
   return getSeat(code)!;
 }
 
@@ -232,6 +232,35 @@ export function getSeat(code: string) {
 export function openHalf(code: string, half: "a" | "b") {
   const col = half === "a" ? "half_a_at" : "half_b_at";
   db.prepare("UPDATE seats SET " + col + " = COALESCE(" + col + ", ?) WHERE code = ?").run(new Date().toISOString(), code);
+  const seat = getSeat(code);
+  if (seat?.half_a_at && seat?.half_b_at && !seat.table_code) {
+    const tableCode = "T-" + makeCode().split("-")[1];
+    db.prepare("UPDATE seats SET table_code = COALESCE(table_code, ?) WHERE code = ?").run(tableCode, code);
+  }
+  return getSeat(code);
+}
+
+export function getSeatByTableCode(tableCode: string) {
+  return (db.prepare("SELECT * FROM seats WHERE table_code = ?").get(tableCode) as any) ?? null;
+}
+
+export function redeemSeat(tableCode: string) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const seat = getSeatByTableCode(tableCode);
+    if (!seat) { db.exec("ROLLBACK"); return { error: "not_found" as const }; }
+    if (seat.redeemed_at) { db.exec("ROLLBACK"); return { error: "already" as const }; }
+    db.prepare("UPDATE seats SET redeemed_at = ? WHERE table_code = ?").run(new Date().toISOString(), tableCode);
+    db.exec("COMMIT");
+    return { ok: true as const, seat: getSeat(seat.code) };
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+export function setReturnGift(code: string, gift: string) {
+  db.prepare("UPDATE seats SET return_gift = ? WHERE code = ?").run(gift, code);
   return getSeat(code);
 }
 

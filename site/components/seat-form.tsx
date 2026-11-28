@@ -6,6 +6,7 @@ const places = ["寂照庵", "慈缘斋", "无相颂", "素方舟", "北门市�
 
 export function SeatForm() {
   const [place, setPlace] = useState(places[0]);
+  const [mode, setMode] = useState("hefu");
   const [dish, setDish] = useState("豌豆尖豆腐汤");
   const [at, setAt] = useState("2026-11-30 12:00");
   const [note, setNote] = useState("今天多做了一份，留给你。");
@@ -19,7 +20,7 @@ export function SeatForm() {
       const res = await fetch("/api/seats", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ place, dish, at, note }),
+        body: JSON.stringify({ place, dish, at, note, mode }),
       });
       if (res.status === 401) { window.location.href = "/login?next=/seat/new"; return; }
       const data = await res.json();
@@ -35,6 +36,13 @@ export function SeatForm() {
   return (
     <div className="card" style={{ padding: 24 }}>
       <div className="grid gap-4 md:grid-cols-2">
+        <label style={{ gridColumn: "1 / -1" }}>
+          <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 6 }}>哪一种</div>
+          <select className="field" value={mode} onChange={(e) => setMode(e.target.value)}>
+            <option value="hefu">合符 · 两个人都到场（两半对上才生效）</option>
+            <option value="liuxi">留席 · 我不去，把位子留给你</option>
+          </select>
+        </label>
         <label>
           <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 6 }}>在哪</div>
           <select className="field" value={place} onChange={(e) => setPlace(e.target.value)}>
