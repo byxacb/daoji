@@ -120,7 +120,9 @@ export default async function PromisePage({ params }: { params: Promise<{ id: st
           <section style={{ marginTop: 40, paddingTop: 20, borderTop: "1px solid var(--line)", fontSize: 12, color: "var(--muted)", lineHeight: 1.9 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span className="tag tag-green">已签名</span>
-              <span className="mono">{p.signature}</span>
+              <span className="mono" style={{ wordBreak: "break-all" }}>
+                {p.signature.length > 34 ? p.signature.slice(0, 24) + "…" + p.signature.slice(-8) : p.signature}
+              </span>
             </div>
             <p style={{ margin: "8px 0 0" }}>
               承诺内容的哈希由发布者密钥签名，可在 <Link href="/ledger" style={{ textDecoration: "underline" }}>承诺账本</Link> 公开验签。

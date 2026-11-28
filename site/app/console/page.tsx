@@ -61,6 +61,7 @@ export default async function Console() {
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <Link href={"/p/" + promise.id} className="btn btn-sm">看买家视角</Link>
+          <a href="/poster" target="_blank" rel="noreferrer" className="btn btn-sm">打印海报</a>
           <Link href="/console/new" className="btn btn-sm btn-primary">+ 新建承诺</Link>
         </div>
       </div>

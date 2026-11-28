@@ -22,7 +22,8 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
   let tx = "mock_tx_demo";
 
   if (demo) {
-    p = seedPromises[0];
+    const s = seedPromises[0];
+    p = { ...s, issuer_meta: s.issuerMeta, deliver_at: s.deliverAt, deliver_note: s.deliverNote, public_key: "" };
   } else if (order) {
     p = getPromiseById(order.promise_id);
     if (!p) notFound();
@@ -66,7 +67,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
               CERTIFICATE OF CLAIM · DAO JI
             </div>
           </div>
-          <div className="mono" style={{ fontSize: 11, color: "var(--muted)", textAlign: "right" }}>
+          <div className="mono" style={{ fontSize: 11, color: "var(--muted)", textAlign: "right", whiteSpace: "nowrap", flexShrink: 0 }}>
             No. {serial}<br />{new Date().toISOString().slice(0, 10)} · 测试稻米
           </div>
         </div>
@@ -79,7 +80,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
             <h2 className="serif" style={{ fontSize: 27, lineHeight: 1.35, margin: "8px 0 18px", fontWeight: 600 }}>
               {p.title}
             </h2>
-            <div className="grid grid-cols-2 gap-6" style={{ fontSize: 13 }}>
+            <div className="grid gap-6" style={{ fontSize: 13, gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))" }}>
               {[
                 ["认领人", buyer],
                 ["发布者", p.issuer + " · " + String(p.issuer_meta || "").split(" · ")[0]],
