@@ -25,6 +25,10 @@ export default function Shiguang() {
               去哪里买；再留一席，给身边的人。
             </p>
             <div style={{ display: "flex", gap: 10, marginTop: 24, flexWrap: "wrap" }}>
+              <Link href="/checkin" className="btn btn-sm btn-primary">今日盖章</Link>
+              <Link href="/seat/new" className="btn btn-sm">留一席</Link>
+            </div>
+            <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
               <span className="tag" style={{ borderColor: "rgba(43,33,24,.25)", color: ink }}>{day.term.name} · 小雪后 7 日</span>
               <span className="tag" style={{ borderColor: "rgba(43,33,24,.25)", color: ink }}>大理 {day.weather.temp}</span>
               <span className="tag" style={{ borderColor: "rgba(43,33,24,.25)", color: ink }}>当季 · 本地</span>

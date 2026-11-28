@@ -45,7 +45,21 @@ CREATE TABLE IF NOT EXISTS claim_codes (
   code TEXT PRIMARY KEY, order_id TEXT NOT NULL,
   claimed_by TEXT, claimed_at TEXT, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS checkins (
+  id TEXT PRIMARY KEY, user_id TEXT NOT NULL, date TEXT NOT NULL,
+  dish TEXT, place TEXT, note TEXT, photo TEXT, created_at TEXT NOT NULL,
+  UNIQUE(user_id, date)
+);
+CREATE TABLE IF NOT EXISTS seats (
+  code TEXT PRIMARY KEY, giver_id TEXT NOT NULL, place TEXT, dish TEXT,
+  at TEXT, note TEXT, claimer_id TEXT, claimed_at TEXT, created_at TEXT NOT NULL
+);
+
 `);
+
+for (const col of ["half_a_at", "half_b_at"]) {
+  try { db.exec("ALTER TABLE seats ADD COLUMN " + col + " TEXT"); } catch {}
+}
 
 type User = { id: string; issuer: string; sub: string; handle: string | null; name: string | null; avatar: string | null };
 type PromiseRow = Record<string, any>;
@@ -178,6 +192,63 @@ export function takeClaimCode(code: string, userId: string) {
       .run(userId, new Date().toISOString(), code);
     db.exec("COMMIT");
     return { ok: true as const, row: getClaimCode(code) };
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+export function createCheckin(input: { userId: string; date: string; dish: string; place?: string; note?: string; photo?: string }) {
+  const id = "ck_" + randomUUID().replace(/-/g, "").slice(0, 14);
+  try {
+    db.prepare("INSERT INTO checkins (id, user_id, date, dish, place, note, photo, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .run(id, input.userId, input.date, input.dish, input.place ?? null, input.note ?? null, input.photo ?? null, new Date().toISOString());
+  } catch {
+    return { duplicated: true as const };
+  }
+  return { ok: true as const, id };
+}
+
+export function listCheckins(userId: string, limit = 30) {
+  return db.prepare("SELECT * FROM checkins WHERE user_id = ? ORDER BY date DESC LIMIT ?").all(userId, limit) as any[];
+}
+
+export function checkinCount(userId: string, sinceDate: string) {
+  const row = db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE user_id = ? AND date >= ?").get(userId, sinceDate) as any;
+  return Number(row?.n ?? 0);
+}
+
+export function createSeat(input: { giverId: string; place: string; dish: string; at?: string; note?: string }) {
+  const code = "YX-" + makeCode().split("-")[1];
+  db.prepare("INSERT INTO seats (code, giver_id, place, dish, at, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(code, input.giverId, input.place, input.dish, input.at ?? null, input.note ?? null, new Date().toISOString());
+  return getSeat(code)!;
+}
+
+export function getSeat(code: string) {
+  return (db.prepare("SELECT * FROM seats WHERE code = ?").get(code) as any) ?? null;
+}
+
+export function openHalf(code: string, half: "a" | "b") {
+  const col = half === "a" ? "half_a_at" : "half_b_at";
+  db.prepare("UPDATE seats SET " + col + " = COALESCE(" + col + ", ?) WHERE code = ?").run(new Date().toISOString(), code);
+  return getSeat(code);
+}
+
+export function seatMatched(seat: any) {
+  return Boolean(seat?.half_a_at && seat?.half_b_at);
+}
+
+export function claimSeat(code: string, userId: string) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const seat = getSeat(code);
+    if (!seat) { db.exec("ROLLBACK"); return { error: "not_found" as const }; }
+    if (seat.claimer_id && seat.claimer_id !== userId) { db.exec("ROLLBACK"); return { error: "claimed" as const }; }
+    db.prepare("UPDATE seats SET claimer_id = COALESCE(claimer_id, ?), claimed_at = COALESCE(claimed_at, ?) WHERE code = ?")
+      .run(userId, new Date().toISOString(), code);
+    db.exec("COMMIT");
+    return { ok: true as const, seat: getSeat(code) };
   } catch (e) {
     db.exec("ROLLBACK");
     throw e;
