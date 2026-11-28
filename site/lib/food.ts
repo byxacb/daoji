@@ -27,7 +27,7 @@ export function termFor(date: Date): Term {
 }
 
 export function estimate(recipe: Recipe) {
-  const total = { kcal: 0, protein: 0, fat: 0, carb: 0, fiber: 0, calcium: 0, iron: 0, vc: 0 };
+  const total = { kcal: 0, protein: 0, fat: 0, carb: 0, fiber: 0, calcium: 0, iron: 0, vc: 0, potassium: 0, betaCarotene: 0 };
   for (const [id, grams] of recipe.items as [string, number][]) {
     const ing = byId.get(id);
     if (!ing) continue;

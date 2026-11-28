@@ -27,14 +27,14 @@ export default async function Home() {
               大理的冬天，<br />是从一碗<br />豌豆尖开始的。
             </h1>
             <p style={{ fontSize: 15, lineHeight: 2, color: "rgba(23,25,26,.66)", maxWidth: 470 }}>
-              24 个节气、59 样本地食材、30 道菜。今天吃什么、为什么、去哪买。
+              24 个节气、60 样本地食材、32 道菜。今天吃什么、为什么、去哪买。
             </p>
             <div style={{ display: "flex", gap: 12, marginTop: 26, flexWrap: "wrap" }}>
               <Link href="/today" className="btn btn-primary">今天吃什么</Link>
               <Link href="/route" className="btn">三条素食路线</Link>
             </div>
             <div style={{ display: "flex", gap: 26, marginTop: 34, flexWrap: "wrap" }}>
-              {[["24", "节气"], ["59", "食材"], ["30", "菜谱"], ["3", "条路线"]].map(([n, l]) => (
+              {[["24", "节气"], ["60", "食材"], ["32", "菜谱"], ["3", "条路线"]].map(([n, l]) => (
                 <div key={l}>
                   <div className="serif" style={{ fontSize: 24 }}>{n}</div>
                   <div style={{ fontSize: 10, color: "var(--muted)", letterSpacing: ".08em" }}>{l}</div>

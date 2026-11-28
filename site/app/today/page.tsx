@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { whyToday } from "@/lib/why";
+import { buildDay, gapLabel, gapReason } from "@/lib/assistant";
 import { getWeather } from "@/lib/weather";
-import { AiWhy } from "@/components/ai-why";
-import { IngredientIcon, TermRing } from "@/components/food-art";
 import images from "@/data/images.json";
+import { AiChain } from "@/components/ai-chain";
 
 const goals = [
   ["", "不设目标"],
@@ -16,49 +15,32 @@ const goals = [
 
 const avoidOptions = ["花生", "坚果", "大豆", "五辛", "蛋奶", "麸质"];
 
-const imgFor: Record<string, string> = {
-  r1: "wandouxian", r2: "qingcandou", r3: "bailuobo", r4: "lianou",
-  r8: "xianggu", r9: "doufu", r10: "nangua", r12: "bailuobo",
-  r13: "chunsun", r15: "doufu", r16: "xianggu", r17: "fanqie",
-  r21: "kugua", r23: "banli", r24: "yutou", r28: "nangua",
-  r29: "lianou", r30: "yutou",
-};
+function shift(dateISO: string, days: number) {
+  const d = new Date(dateISO + "T12:00:00+08:00");
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
-function DishPhoto({ id, term }: { id: string; term: string }) {
-  const key = imgFor[id];
-  const img = key ? (images as any)[key] : null;
-  if (!img?.src) return null;
+function FoodPhoto({ part, term, big = false }: { part: any; term: string; big?: boolean }) {
+  const img = (images as any)[part.id];
+  if (!img) return null;
   return (
-    <figure style={{ margin: "0 0 12px", position: "relative" }}>
+    <figure style={{ margin: 0, position: "relative" }}>
       <img
         src={img.src}
-        alt={term + " 食材图"}
+        alt={part.name + " 食材图"}
         loading="lazy"
-        style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block", borderRadius: 3 }}
+        style={{ width: "100%", aspectRatio: big ? "16 / 9" : "4 / 3", objectFit: "cover", display: "block", borderRadius: 3 }}
       />
       <span className="tag" style={{ position: "absolute", top: 8, left: 8, background: "rgba(251,250,246,.94)", fontSize: 9 }}>
         {term}
       </span>
-      <figcaption style={{ fontSize: 8, color: "var(--muted)", marginTop: 4, lineHeight: 1.6 }}>
+      <figcaption style={{ fontSize: 8, color: "var(--muted)", marginTop: 5, lineHeight: 1.6 }}>
         食材图 · <a href={img.source} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>{img.title}</a>
         {" · "}{img.license}{img.artist ? " · " + img.artist : ""}
       </figcaption>
     </figure>
   );
-}
-
-const kindFor: Record<string, string> = {
-  r1: "pea", r2: "bean", r3: "mushroom", r4: "lotus", r5: "yam", r6: "rice",
-  r7: "walnut", r8: "mushroom", r9: "tofu", r10: "rice", r11: "rice", r12: "radish",
-  r13: "pea", r14: "pea", r15: "tofu", r16: "mushroom", r17: "tofu", r18: "mushroom",
-  r19: "bean", r20: "radish", r21: "bean", r22: "bean", r23: "rice", r24: "mushroom",
-  r25: "rice", r26: "mushroom", r27: "rice", r28: "mushroom", r29: "lotus", r30: "rice",
-};
-
-function shift(dateISO: string, days: number) {
-  const d = new Date(dateISO + "T12:00:00+08:00");
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
 }
 
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ date?: string; avoid?: string | string[]; goal?: string }> }) {
@@ -69,18 +51,17 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const avoid = avoidRaw.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6);
   const goal = (["calcium", "iron", "fiber", "protein", "lowfat"] as const).includes(sp.goal as any) ? (sp.goal as any) : "";
   const weather = await getWeather(dateISO);
-  const day = whyToday(new Date(dateISO + "T12:00:00+08:00"), avoid, weather, goal);
+  const day = buildDay(new Date(dateISO + "T12:00:00+08:00"), avoid, goal, weather);
+  const est = day.primary.estimate;
+  const heroPart = day.primary.parts.find((p: any) => (images as any)[p.id]) || day.primary.parts[0];
 
   return (
     <div style={{ background: "var(--paper)", color: "var(--ink)" }}>
-      <section className="container" style={{ paddingTop: 44, paddingBottom: 20, maxWidth: 1080 }}>
+      <section className="container" style={{ paddingTop: 44, paddingBottom: 18, maxWidth: 1080 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, flexWrap: "wrap" }}>
           <div className="eyebrow" style={{ color: "var(--seal)" }}>今日食养 · {dateISO}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <TermRing active={day.term.name} size={96} />
-            <div className="mono" style={{ fontSize: 9, color: "var(--muted)", lineHeight: 1.8 }}>
-              {day.weather.place}<br />{day.weather.temp} · 湿度 {day.weather.humidity}%<br />{day.weather.source}
-            </div>
+          <div className="mono" style={{ fontSize: 9, color: "var(--muted)", textAlign: "right", lineHeight: 1.8 }}>
+            {weather.place}<br />{weather.temp} · 湿度 {weather.humidity}%<br />{weather.source}
           </div>
         </div>
         <h1 className="h-display" style={{ fontSize: "clamp(38px,5.4vw,64px)", margin: "12px 0 8px" }}>
@@ -90,10 +71,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
         <div style={{ display: "flex", gap: 16, alignItems: "center", marginTop: 16, flexWrap: "wrap", fontSize: 11 }}>
           <Link href={"/today?date=" + shift(dateISO, -1) + "&avoid=" + encodeURIComponent(avoid.join(",")) + "&goal=" + goal} style={{ color: "var(--muted)" }}>← 昨天</Link>
-          <Link href={"/today"} style={{ color: "var(--seal)" }}>今天</Link>
+          <Link href="/today" style={{ color: "var(--seal)" }}>今天</Link>
           <Link href={"/today?date=" + shift(dateISO, 1) + "&avoid=" + encodeURIComponent(avoid.join(",")) + "&goal=" + goal} style={{ color: "var(--muted)" }}>明天 →</Link>
           <span style={{ color: "var(--muted)" }}>·</span>
-          <Link href="/route" style={{ color: "var(--muted)" }}>素食文旅</Link>
           <Link href="/map" style={{ color: "var(--muted)" }}>苍洱地图</Link>
           <Link href="/help" style={{ color: "var(--muted)" }}>互助</Link>
         </div>
@@ -121,55 +101,132 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           </div>
           <button className="btn btn-primary" style={{ padding: "9px 16px" }}>看今天</button>
         </form>
+      </section>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, marginTop: 24 }}>
-          {day.dishes.map((d) => (
-            <article key={d.id} className="card" style={{ padding: 20 }}>
-              <DishPhoto id={d.id} term={day.term.name} />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                <div className="serif" style={{ fontSize: 22 }}>{d.name}</div>
-                <IngredientIcon kind={kindFor[d.id] ?? "rice"} size={42} />
+      <section className="container" style={{ paddingBottom: 20, maxWidth: 1080 }}>
+        <div className="eyebrow" style={{ color: "var(--seal)" }}>今天的推理</div>
+        <h2 className="section-title" style={{ margin: "6px 0 0" }}>节气 → 身体 → 缺口 → 食材 → 这一道。</h2>
+
+        <div style={{ marginTop: 18, borderTop: "1px solid rgba(23,25,26,.16)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", gap: 18, padding: "16px 0", borderBottom: "1px solid rgba(23,25,26,.1)" }}>
+            <div className="mono" style={{ fontSize: 9, color: "var(--seal)", paddingTop: 4 }}>01 节气</div>
+            <div>
+              <div className="serif" style={{ fontSize: 20 }}>{day.term.name} · {day.term.hou.join(" / ")}</div>
+              <div style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.8, marginTop: 2 }}>{day.term.line}</div>
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", gap: 18, padding: "16px 0", borderBottom: "1px solid rgba(23,25,26,.1)" }}>
+            <div className="mono" style={{ fontSize: 9, color: "var(--seal)", paddingTop: 4 }}>02 身体</div>
+            <div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {day.profile.body.map((x: string) => <span key={x} className="tag" style={{ fontSize: 11 }}>{x}</span>)}
               </div>
-              <p style={{ fontSize: 11, lineHeight: 1.8, color: "var(--muted)", margin: "6px 0 10px" }}>{d.blurb}</p>
-              <div className="mono" style={{ fontSize: 9, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 3, color: "var(--muted)" }}>
-                <span>{d.estimate.kcal} kcal</span><span>蛋白 {d.estimate.protein}g</span>
-                <span>纤维 {d.estimate.fiber}g</span><span>钙 {d.estimate.calcium}mg</span>
-                <span>铁 {d.estimate.iron}mg</span><span>维 C {d.estimate.vc}mg</span>
-              </div>
-              <div style={{ fontSize: 11, lineHeight: 1.9, marginTop: 10 }}>
-                <div>为什么：{d.why[0]}</div>
-              </div>
-              <Link href={"/checkin?dish=" + encodeURIComponent(d.name)} className="btn btn-sm" style={{ marginTop: 10 }}>
-                今天吃了这个 → 盖章
-              </Link>
-              <details style={{ marginTop: 10, fontSize: 11, lineHeight: 1.9 }}>
-                <summary style={{ cursor: "pointer", color: "var(--seal)" }}>做法 / 去哪买 / 来源</summary>
-                <ol style={{ paddingLeft: 18, margin: "8px 0 0" }}>
-                  {d.steps.map((s: string) => <li key={s}>{s}</li>)}
-                </ol>
-                <div style={{ color: "var(--muted)", marginTop: 6 }}>{d.where} · {d.cost}</div>
-                <div style={{ color: "var(--muted)", marginTop: 4 }}>来源：{d.citations.map((c: any) => c.title).join(" / ")}</div>
-              </details>
-            </article>
-          ))}
+              <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 6 }}>这个节气里常见的感受，不是诊断。</div>
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", gap: 18, padding: "16px 0", borderBottom: "1px solid rgba(23,25,26,.1)" }}>
+            <div className="mono" style={{ fontSize: 9, color: "var(--seal)", paddingTop: 4 }}>03 缺口</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
+              {day.profile.gaps.map((g: any) => (
+                <div key={g}>
+                  <div className="serif" style={{ fontSize: 17 }}>{gapLabel[g as keyof typeof gapLabel]}</div>
+                  <div style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.8 }}>{gapReason[g as keyof typeof gapReason]}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", gap: 18, padding: "16px 0", borderBottom: "1px solid rgba(23,25,26,.1)" }}>
+            <div className="mono" style={{ fontSize: 9, color: "var(--seal)", paddingTop: 4 }}>04 食材</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12 }}>
+              {day.primary.parts.map((p: any) => (
+                <div key={p.id} style={{ borderTop: "1px solid rgba(23,25,26,.12)", paddingTop: 6 }}>
+                  <div className="serif" style={{ fontSize: 16 }}>{p.name} {p.grams}g</div>
+                  <div style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.8 }}>{p.matches.length ? p.matches.join(" · ") : "当季搭配"}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "64px 1fr", gap: 18, padding: "16px 0" }}>
+            <div className="mono" style={{ fontSize: 9, color: "var(--seal)", paddingTop: 4 }}>05 这一道</div>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 14, flexWrap: "wrap", alignItems: "baseline" }}>
+              <div className="serif" style={{ fontSize: 24 }}>{day.primary.name}</div>
+              <a href="#dish" className="btn btn-sm">看做法与营养 ↓</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="dish" className="container" style={{ paddingBottom: 26, maxWidth: 1080, scrollMarginTop: 80 }}>
+        <div className="dish-two" style={{ display: "grid", gridTemplateColumns: "minmax(0,1.05fr) minmax(0,.95fr)", gap: 30, alignItems: "start" }}>
+          <div>{heroPart && <FoodPhoto part={heroPart} term={day.term.name} big />}</div>
+          <div>
+            <div className="eyebrow" style={{ color: "var(--seal)" }}>今日一菜 · {day.term.name}</div>
+            <h2 className="h-display" style={{ fontSize: 34, margin: "8px 0 10px" }}>{day.primary.name}</h2>
+            <ol style={{ paddingLeft: 18, margin: 0, fontSize: 12, lineHeight: 1.9 }}>
+              {day.primary.why.map((x: string) => <li key={x} style={{ marginBottom: 6 }}>{x}</li>)}
+            </ol>
+            <AiChain date={dateISO} fallback={day.primary.why.join(" ")} />
+          </div>
         </div>
 
-        <div style={{ marginTop: 26, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-          {day.steps.map((s, i) => (
-            <div key={s.k} style={{ borderTop: "1px solid rgba(23,25,26,.14)", paddingTop: 10 }}>
-              <div className="mono" style={{ fontSize: 9, color: "var(--seal)" }}>0{i + 1} · {s.tag}</div>
-              <div className="serif" style={{ fontSize: 16, marginTop: 3 }}>{s.k}</div>
-              <div style={{ fontSize: 11, lineHeight: 1.8 }}>{s.t}</div>
-              <div style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.8, marginTop: 3 }}>{s.d}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(110px,1fr))", gap: 10, marginTop: 22, borderTop: "1px solid rgba(23,25,26,.16)", paddingTop: 14 }}>
+          {[
+            ["热量", est.kcal, "kcal"],
+            ["蛋白", est.protein, "g"],
+            ["纤维", est.fiber, "g"],
+            ["钙", est.calcium, "mg"],
+            ["铁", est.iron, "mg"],
+            ["维 C", est.vc, "mg"],
+            ["钾", est.potassium, "mg"],
+            ["β-胡萝卜素", est.betaCarotene, "μg"],
+          ].map(([l, v, u]) => (
+            <div key={String(l)}>
+              <div className="mono" style={{ fontSize: 9, color: "var(--muted)" }}>{l}</div>
+              <div className="serif" style={{ fontSize: 18 }}>{v}<span style={{ fontSize: 9, color: "var(--muted)", marginLeft: 2 }}>{u}</span></div>
             </div>
           ))}
         </div>
 
-        <AiWhy date={dateISO} avoid={avoid} goal={goal} />
+        <div className="how-two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 20 }}>
+          <div>
+            <div className="eyebrow">做法</div>
+            <ol style={{ paddingLeft: 18, margin: "8px 0 0", fontSize: 11, lineHeight: 1.9 }}>
+              {day.primary.steps.map((s: string) => <li key={s}>{s}</li>)}
+            </ol>
+          </div>
+          <div>
+            <div className="eyebrow">为什么有说服力</div>
+            <div style={{ fontSize: 11, lineHeight: 1.9, color: "rgba(23,25,26,.72)", marginTop: 8 }}>
+              {day.primary.parts.filter((p: any) => p.matches.length).map((p: any) => (
+                <div key={p.id}>{p.name} {p.grams}g：{p.matches.join("、")}。</div>
+              ))}
+              <div style={{ marginTop: 6, color: "var(--muted)" }}>数字按成分表 × 克数估算（±15%）。</div>
+            </div>
+          </div>
+        </div>
 
-        <p style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.9, marginTop: 18 }}>
-          营养值为估算（±15%）；不构成医疗建议；忌口不替代医生。
+        <p style={{ fontSize: 9, color: "var(--muted)", lineHeight: 1.8, marginTop: 14 }}>
+          来源：{day.primary.citations.join(" / ")}。{day.disclaimer}
         </p>
+      </section>
+
+      <section className="container" style={{ paddingBottom: 60, maxWidth: 1080 }}>
+        <div className="eyebrow">另外两道</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 14, marginTop: 10 }}>
+          {day.alternatives.map((a: any) => (
+            <div key={a.id} className="card" style={{ padding: 16 }}>
+              <div className="serif" style={{ fontSize: 19 }}>{a.name}</div>
+              <div className="mono" style={{ fontSize: 9, color: "var(--muted)", marginTop: 4 }}>{a.est.kcal} kcal · 蛋白 {a.est.protein}g · 纤维 {a.est.fiber}g</div>
+              <div style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.8, marginTop: 6 }}>
+                {a.items.map((i: any) => i.name + " " + i.grams + "g").join("、")}
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

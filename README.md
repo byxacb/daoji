@@ -9,7 +9,7 @@
 
 ## 现在能跑
 
-- **/today**：24 节气食养助手。选日期、目标（补钙/补铁/高纤维/高蛋白/低脂）、忌口（花生/坚果/大豆/五辛/蛋奶/麸质）→ 三道菜 + 实物食材图 + 为什么 + 营养 + 做法 + 去哪买 + 来源 + AI 说明。今天天气走 Open-Meteo，其他日期用季节常年值并标注。
+- **/today**：24 节气食养助手。选日期、目标（补钙/补铁/高纤维/高蛋白/低脂）、忌口（花生/坚果/大豆/五辛/蛋奶/麸质）→ 一道主菜 + 两道备选 + 推理链（节气→身体→缺口→食材→这一道）+ 实物食材图 + 营养 + 做法 + 来源。今天天气走 Open-Meteo，其他日期用季节常年值并标注。
 - **/map**：苍洱席图。8 个真实地点、3 条路线；点地点看地址/时间/价格，点路线看一天。
 - **/route**：古城半日 198 / 苍山一日 398 / 喜洲两日 1280；每条有时间轴、含/不含、文化、吃、礼仪。
 - **/guide/[id]**：北门市场、无相颂、寂照庵各 90 秒导览稿，可朗读；有出处、有礼仪。
@@ -20,7 +20,7 @@
 
 ## 技术
 
-知识库在 `site/data/food.json`（24 节气 / 59 食材 / 30 菜 / 5 来源）；图片在 `site/data/images.json`（12 张 Wikimedia Commons 实物图，含 license/作者/原页）。提示词分层见 [knowledge/32-prompt-library.md](knowledge/32-prompt-library.md)。
+知识库在 `site/data/food.json`（24 节气 / 60 食材 / 32 菜 / 5 来源）；图片在 `site/data/images.json`（13 张 Wikimedia Commons 实物图，含 license/作者/原页）。提示词分层见 [knowledge/32-prompt-library.md](knowledge/32-prompt-library.md)。
 
 Next.js 16（App Router）+ React 19 + Tailwind v4 + node:sqlite。Semi OAuth 2.0 + PKCE(S256) 与 Rice 支付都是真实适配器；没有凭证时自动演示身份/演示收银台。Ed25519 签名凭证、订单幂等、同桌码核销。LLM 用 Pollinations（免费端点约 1 次/45 秒，失败走模板）；天气用 Open-Meteo（失败走季节常年）。
 

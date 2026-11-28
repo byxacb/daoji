@@ -159,3 +159,4 @@ button { font-family: inherit; }
   .detail-aside { position: static !important; }
 }
 @media (max-width: 860px) { .hero-art { min-height: 240px !important; } }
+@media (max-width: 720px) { .dish-two, .how-two { grid-template-columns: 1fr !important; } }

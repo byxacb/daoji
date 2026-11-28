@@ -1,20 +1,20 @@
 # 31 · 食养助手：知识库、模型分层、提示词与实物图
 
 > 目标：把「24 节气食养助手」做成可解释、可换日期、可换季节、有实物图的产品，而不是一句推荐。
-> 现状：24 节气 / 59 食材 / 30 道菜 / 12 张实物图；每天 3 道菜；今天真实天气，其他日期季节常年。
+> 现状：24 节气 / 60 食材 / 32 道菜 / 13 张实物图；每天一道主菜 + 两道备选；今天真实天气，其他日期季节常年。
 
 ## 1 知识库在哪里
 
 - 结构化数据：site/data/food.json
   - meta：地点/天气兜底
   - terms：24 个节气（start/end/hou/line/ingredients）
-  - ingredients：59 样（season/local/per100g/allergens/avoid）
+  - ingredients：60 样（season/local/per100g/allergens/avoid；含 betaCarotene/potassium）
   - recipes：30 道（term/items 克数/steps/culture/refs）
   - refs：CFCT6、GUIDE2022、DRI2023、DALIZZ、GI
 - 读取与筛选：site/lib/food.ts（termFor / daily / estimate / blocked）
 - 解释层：site/lib/why.ts（四步：节气/气候/营养/这一口）
 - 天气：site/lib/weather.ts（Open-Meteo 实时；失败或非当天用季节常年）
-- 图片与版权：site/data/images.json（12 张 Wikimedia Commons 实物图，含 license/artist/source）
+- 图片与版权：site/data/images.json（13 张 Wikimedia Commons 实物图，含 license/artist/source）
 - 研究底稿：knowledge/18-food-knowledge-base.md（证据层/黑名单/来源）
 - LLM 设计：knowledge/27-why-today-llm.md
 
@@ -66,7 +66,7 @@ note 说清「节气 + 气候 + 当季 + 缺口」；why 只写「为什么是�
 
 ## 5 实物图：先真，后 AI
 
-- 已选 12 张 Wikimedia Commons 实物图：豌豆尖、蚕豆、白萝卜、香菇、豆腐、莲藕、春笋、番茄、苦瓜、芋头、板栗、南瓜。
+- 已选 13 张 Wikimedia Commons 实物图：豌豆尖、蚕豆、白萝卜、香菇、豆腐、莲藕、春笋、番茄、苦瓜、芋头、板栗、南瓜、胡萝卜。
 - 每张存 license/artist/source；卡片显示“食材图 · 标题 · 协议 · 作者”，不把食材图说成成品图。
 - 统一版式：4:3 裁切、左上节气章、固定纸白底、少量留白；不磨皮、不 AI 增香。
 - 还缺：山药、菠菜、白菜、梨、土豆、茄子、冬瓜、黄瓜、绿豆、红薯、百合、荸荠的实物图；最好现场拍。

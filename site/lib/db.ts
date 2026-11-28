@@ -11,6 +11,7 @@ const globalForDb = globalThis as unknown as { __djDb?: DatabaseSync };
 const db = globalForDb.__djDb ?? new DatabaseSync(join(DATA_DIR, "app.db"));
 globalForDb.__djDb = db;
 
+db.exec("PRAGMA busy_timeout = 15000;");
 db.exec(`
 PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS users (
