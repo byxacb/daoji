@@ -31,6 +31,16 @@ const cards = [
     img: "",
     color: "#8a5a1e",
   },
+  {
+    href: "/lab/co-create",
+    tag: "文创文旅 · 游民",
+    title: "共事",
+    line: "住下来，一起做成一件事。",
+    desc: "把技能换宿写成契约：交付物、里程碑、验收、凭证。游民有项目，host 有交付，社区有过客变创客。",
+    score: "4.30",
+    img: "",
+    color: "#a34a2a",
+  },
 ];
 
 export default function Lab() {
