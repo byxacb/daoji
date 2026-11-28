@@ -14,7 +14,7 @@
 **Tech stack**：
 Next.js 16（App Router）/ TypeScript / Tailwind v4 / SQLite（node:sqlite）/ Semi OAuth 2.0 + PKCE / Rice Payment Intents API / Ed25519（node:crypto）/ Pollinations LLM（可替换）
 
-**Repository**：https://github.com/<owner>/daoji （待建）
+**Repository**：https://github.com/byxacb/daoji
 
 **Demo**：https://<domain> （待固定）
 
