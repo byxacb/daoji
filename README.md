@@ -34,7 +34,7 @@ pnpm dev        # http://localhost:3000
 
 ## 5 分钟演示
 
-见 [docs/DEMO-SCRIPT-FINAL.md](docs/DEMO-SCRIPT-FINAL.md)。90 秒视频脚本见 [docs/VIDEO-90S.md](docs/VIDEO-90S.md)。
+见 [docs/DEMO-SCRIPT-FINAL.md](docs/DEMO-SCRIPT-FINAL.md)。90 秒视频见 [submission/shiguang-90s.mp4](submission/shiguang-90s.mp4)，脚本见 [docs/VIDEO-90S.md](docs/VIDEO-90S.md)。
 
 ## 诚实边界
 
