@@ -23,15 +23,19 @@ export async function POST(req: Request) {
     weather: base.weather,
     steps: base.steps.map((s) => ({ k: s.k, t: s.t, d: s.d })),
     dishes: base.dishes.map((x) => ({ id: x.id, name: x.name, items: x.items.map((i) => i.name), blurb: x.blurb })),
+    allowed_refs: Array.from(new Set(base.dishes.flatMap((x) => x.citations.map((c) => c.id)))),
   };
 
-  const prompt = `你是一位懂中国节气与营养学的编辑。根据下面的事实，写一段"今天为什么吃这个"的说明。
-要求：
-1) 只输出 JSON：{"note":"...","dishes":[{"id":"...","why":"..."}]}
-2) note 60–90 字，说清"节气 + 气候 + 当季 + 缺口"，不要写任何数字、克数、卡路里。
-3) 每道菜的 why 30–45 字，只写"为什么是它"，不要写功效、治疗、体质、排毒、进补。
-4) 不要编造事实；只能用给定事实。
-事实：${JSON.stringify(facts)}`;
+  const system = `你是「食光」的节气食养编辑，不是医生，也不是营养师。
+只根据用户给出的事实写作；不得添加事实、数字、克数、卡路里或疗效。
+输出必须是 JSON：{"note":"60–90字","dishes":[{"id":"r1","why":"30–45字","ref":"CFCT6"}]}
+note 说清「节气 + 气候 + 当季 + 缺口」；why 只写「为什么是这道菜」。
+每个 why 必须带 ref，ref 只能从 allowed_refs 里选。
+禁用词：治疗、调理、排毒、提升免疫、抗癌、降三高、进补、体质、湿气、上火。
+不要编造餐厅、价格、产地；不要写“最好/第一”。`;
+
+  const prompt = `事实：${JSON.stringify(facts)}
+请按 system 的 JSON 格式输出；ref 只能从 allowed_refs 里选。`;
 
   async function run(model: string, ms: number) {
     const res = await fetch("https://text.pollinations.ai/openai", {
@@ -39,7 +43,7 @@ export async function POST(req: Request) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         model,
-        messages: [{ role: "user", content: prompt }],
+        messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
         temperature: 0.4,
         max_tokens: 500,
       }),
@@ -61,7 +65,11 @@ export async function POST(req: Request) {
       ok: true,
       note: String(parsed.note || "").slice(0, 220),
       dishes: Array.isArray(parsed.dishes)
-        ? parsed.dishes.map((x: any) => ({ id: String(x.id || ""), why: String(x.why || "").slice(0, 140) }))
+        ? parsed.dishes.map((x: any) => ({
+            id: String(x.id || ""),
+            why: String(x.why || "").slice(0, 140),
+            ref: (facts.allowed_refs as string[]).includes(String(x.ref || "")) ? String(x.ref) : "",
+          }))
         : [],
       facts: { term: base.term.name, weather: base.weather, refs: ["中国食物成分表（第6版）", "中国居民膳食指南 2022"] },
     };

@@ -3,6 +3,7 @@ import { whyToday } from "@/lib/why";
 import { getWeather } from "@/lib/weather";
 import { AiWhy } from "@/components/ai-why";
 import { IngredientIcon, TermRing } from "@/components/food-art";
+import images from "@/data/images.json";
 
 const goals = [
   ["", "不设目标"],
@@ -14,6 +15,37 @@ const goals = [
 ];
 
 const avoidOptions = ["花生", "坚果", "大豆", "五辛", "蛋奶", "麸质"];
+
+const imgFor: Record<string, string> = {
+  r1: "wandouxian", r2: "qingcandou", r3: "bailuobo", r4: "lianou",
+  r8: "xianggu", r9: "doufu", r10: "nangua", r12: "bailuobo",
+  r13: "chunsun", r15: "doufu", r16: "xianggu", r17: "fanqie",
+  r21: "kugua", r23: "banli", r24: "yutou", r28: "nangua",
+  r29: "lianou", r30: "yutou",
+};
+
+function DishPhoto({ id, term }: { id: string; term: string }) {
+  const key = imgFor[id];
+  const img = key ? (images as any)[key] : null;
+  if (!img?.src) return null;
+  return (
+    <figure style={{ margin: "0 0 12px", position: "relative" }}>
+      <img
+        src={img.src}
+        alt={term + " 食材图"}
+        loading="lazy"
+        style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block", borderRadius: 3 }}
+      />
+      <span className="tag" style={{ position: "absolute", top: 8, left: 8, background: "rgba(251,250,246,.94)", fontSize: 9 }}>
+        {term}
+      </span>
+      <figcaption style={{ fontSize: 8, color: "var(--muted)", marginTop: 4, lineHeight: 1.6 }}>
+        食材图 · <a href={img.source} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>{img.title}</a>
+        {" · "}{img.license}{img.artist ? " · " + img.artist : ""}
+      </figcaption>
+    </figure>
+  );
+}
 
 const kindFor: Record<string, string> = {
   r1: "pea", r2: "bean", r3: "mushroom", r4: "lotus", r5: "yam", r6: "rice",
@@ -93,6 +125,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 18, marginTop: 24 }}>
           {day.dishes.map((d) => (
             <article key={d.id} className="card" style={{ padding: 20 }}>
+              <DishPhoto id={d.id} term={day.term.name} />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                 <div className="serif" style={{ fontSize: 22 }}>{d.name}</div>
                 <IngredientIcon kind={kindFor[d.id] ?? "rice"} size={42} />

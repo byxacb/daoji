@@ -61,7 +61,8 @@
 ## 7 验证
 
 - 田野：2026-11-28 采集北门市场、无相颂、慈缘斋、寂照庵；价格/时间以现场为准。
-- 知识：中国食物成分表（第6版）、中国居民膳食指南（2022）、DRIs 2023；节气/古籍只做文化。
+- 知识：中国食物成分表（第6版）、中国居民膳食指南（2022）、DRIs 2023；节气/古籍只做文化。知识库在 site/data/food.json，提示词在 knowledge/32。
+- 图片：12 张 Wikimedia Commons 实物图（CC0/CC BY-SA），卡片标 license/作者/原页；不把食材图说成成品图。
 - 功能：12 个月各取一天，节气/菜正确；忌大豆剔除豆腐/香干；7 月 AI 说「小暑/湿度高/钾/维 C」；连续 7 天奖励码重复领取同码；互助 open→accepted→done。
 - 集成：mock 契约跑通 Semi 登录、Rice 建单/支付/回跳/幂等/篡改拒绝；真实凭证未到位。
 
@@ -87,7 +88,7 @@
 - [x] 赛道/产品/商业/技术说明（本文件）
 - [x] 5 分钟演示脚本
 - [x] 90 秒视频（slideshow + 旁白：submission/shiguang-90s.mp4）
-- [x] 最终截图（shots/home-final2.png、mobile-home-final2.png、today-final.png、map.png、route-list.png、guide-jizhaoyan.png、checkin-reward2.png、hefu-print-v2.png）
+- [x] 最终截图（shots/home-final2.png、mobile-home-final2.png、today-photos.png、map.png、route-list.png、guide-jizhaoyan.png、checkin-reward2.png、hefu-print-v2.png）
 - [x] Social Layer 文案（docs/SOCIAL-LAYER.md）
 - [ ] 真实 Semi/Rice 凭证（待人类）
 - [ ] 现场彩排一次（待人类）
