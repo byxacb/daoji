@@ -23,7 +23,7 @@ export async function GET(req: Request) {
     const user = upsertSemiUser(SEMI_ISSUER, info.sub, info.handle ?? info.name ?? null, info.name ?? null);
     const sid = createSession(user.id);
     const res = NextResponse.redirect(new URL(safeNext(attempt.return_to), req.url), 303);
-    res.cookies.set(SESSION_COOKIE, sid, sessionCookieOptions());
+    res.cookies.set(SESSION_COOKIE, sid, sessionCookieOptions(req));
     return res;
   } catch {
     return fail("semi_failed");

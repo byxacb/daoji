@@ -11,20 +11,24 @@ export async function currentUser() {
 }
 
 export function baseUrl(req: Request) {
-  return process.env.NEXT_PUBLIC_BASE_URL || new URL(req.url).origin;
+  return process.env.APP_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || new URL(req.url).origin;
 }
 
-export function sessionCookieOptions() {
+export function sessionCookieOptions(req?: Request) {
+  const forwarded = req?.headers.get("x-forwarded-proto");
+  const proto = forwarded || (req ? new URL(req.url).protocol.replace(":", "") : "");
+  const secure = proto === "https" || (process.env.APP_BASE_URL || "").startsWith("https://");
   return {
     httpOnly: true,
     sameSite: "lax" as const,
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
-    secure: (process.env.NEXT_PUBLIC_BASE_URL || "").startsWith("https://"),
+    secure,
   };
 }
 
 export async function requestBase() {
+  if (process.env.APP_BASE_URL) return process.env.APP_BASE_URL;
   if (process.env.NEXT_PUBLIC_BASE_URL) return process.env.NEXT_PUBLIC_BASE_URL;
   const h = await headers();
   const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3000";

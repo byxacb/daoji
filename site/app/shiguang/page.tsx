@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { daily } from "@/lib/food";
+import { whyToday } from "@/lib/why";
+import { AiWhy } from "@/components/ai-why";
 
-const paper = "#f6f1e4";
-const ink = "#2b2118";
-const clay = "#a34a2a";
-const green = "#4f6b3a";
-const gold = "#c9a24a";
+const paper = "#f5f4ee";
+const ink = "#17191a";
+const clay = "#a63a2b";
+const green = "#2a5341";
+const gold = "#bfa05c";
+const indigo = "#1e3a50";
 
 const stamps = ["立春","雨水","惊蛰","春分","清明","谷雨","立夏","小满","芒种","夏至","小暑","大暑","立秋","处暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至","小寒","大寒"];
 
 export default function Shiguang() {
-  const day = daily(new Date("2026-11-28"));
+  const day = whyToday(new Date("2026-11-28"));
   return (
     <div style={{ background: paper, color: ink }}>
       <section style={{ padding: "54px 0 30px" }}>
@@ -20,7 +22,7 @@ export default function Shiguang() {
             <h1 className="h-display" style={{ fontSize: "clamp(40px,6vw,68px)", margin: "14px 0 18px", color: ink }}>
               大理的冬天，<br />是从一碗<br />豌豆尖开始的。
             </h1>
-            <p style={{ fontSize: 15, lineHeight: 2, color: "rgba(43,33,24,.7)", maxWidth: 470 }}>
+            <p style={{ fontSize: 15, lineHeight: 2, color: "rgba(23,25,26,.7)", maxWidth: 470 }}>
               小雪之后，苍山脚下的豌豆尖最嫩。食光每天只做一件事：告诉你今天该吃什么、为什么、
               去哪里买；再留一席，给身边的人。
             </p>
@@ -29,14 +31,14 @@ export default function Shiguang() {
               <Link href="/seat/new" className="btn btn-sm">留一席</Link>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
-              <span className="tag" style={{ borderColor: "rgba(43,33,24,.25)", color: ink }}>{day.term.name} · 小雪后 7 日</span>
-              <span className="tag" style={{ borderColor: "rgba(43,33,24,.25)", color: ink }}>大理 {day.weather.temp}</span>
-              <span className="tag" style={{ borderColor: "rgba(43,33,24,.25)", color: ink }}>当季 · 本地</span>
+              <span className="tag" style={{ borderColor: "rgba(23,25,26,.25)", color: ink }}>{day.term.name} · 小雪后 7 日</span>
+              <span className="tag" style={{ borderColor: "rgba(23,25,26,.25)", color: ink }}>大理 {day.weather.temp}</span>
+              <span className="tag" style={{ borderColor: "rgba(23,25,26,.25)", color: ink }}>当季 · 本地</span>
             </div>
           </div>
           <div style={{ position: "relative" }}>
             <img src="/img/bowl.svg" alt="一碗豌豆尖素面" style={{ width: "100%", display: "block", borderRadius: 6 }} />
-            <div style={{ position: "absolute", left: -8, bottom: 18, background: "#fffdf6", border: "1px solid rgba(43,33,24,.18)", padding: "12px 16px", transform: "rotate(-2deg)", boxShadow: "0 16px 30px -22px rgba(43,33,24,.5)" }}>
+            <div style={{ position: "absolute", left: -8, bottom: 18, background: "#fbfaf6", border: "1px solid rgba(23,25,26,.18)", padding: "12px 16px", transform: "rotate(-2deg)", boxShadow: "0 16px 30px -22px rgba(23,25,26,.5)" }}>
               <div className="mono" style={{ fontSize: 9, color: "var(--muted)" }}>TODAY</div>
               <div className="serif" style={{ fontSize: 16, marginTop: 2 }}>{day.dishes[0]?.name ?? "今日三菜"} · 当季</div>
             </div>
@@ -46,7 +48,7 @@ export default function Shiguang() {
 
       <section className="container" style={{ padding: "26px 24px 50px" }}>
         <div className="grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
-          <div style={{ background: "#fffdf6", border: "1px solid rgba(43,33,24,.16)", padding: 28 }}>
+          <div style={{ background: "#fbfaf6", border: "1px solid rgba(23,25,26,.16)", padding: 28 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <div className="eyebrow" style={{ color: clay }}>今日食光</div>
               <div className="mono" style={{ fontSize: 9, color: "var(--muted)" }}>2026-11-28 · 小雪后 7 日</div>
@@ -54,13 +56,13 @@ export default function Shiguang() {
             <h2 className="serif" style={{ fontSize: 30, margin: "10px 0 6px" }}>
               {day.dishes.map((d) => d.name).join(" · ")}
             </h2>
-            <p style={{ fontSize: 13, lineHeight: 1.95, color: "rgba(43,33,24,.68)" }}>
+            <p style={{ fontSize: 13, lineHeight: 1.95, color: "rgba(23,25,26,.68)" }}>
               {day.term.name} · 大理 {day.weather.temp} · 湿度 {day.weather.humidity}%。{day.term.line}
               今天这三道，按「当季 + 本地 + 营养缺口」排出来；数字由成分表计算，节气只负责讲故事。
             </p>
             <div className="grid gap-4 md:grid-cols-3" style={{ marginTop: 18 }}>
               {day.dishes.map((d) => (
-                <div key={d.id} style={{ borderTop: "1px solid rgba(43,33,24,.16)", paddingTop: 10 }}>
+                <div key={d.id} style={{ borderTop: "1px solid rgba(23,25,26,.16)", paddingTop: 10 }}>
                   <div className="mono" style={{ fontSize: 9, color: "var(--muted)" }}>
                     {d.estimate.kcal} kcal · 蛋白 {d.estimate.protein}g · 纤维 {d.estimate.fiber}g
                   </div>
@@ -69,35 +71,84 @@ export default function Shiguang() {
                 </div>
               ))}
             </div>
-            <div style={{ marginTop: 18, paddingTop: 12, borderTop: "1px dashed rgba(43,33,24,.2)", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", fontSize: 10, color: "var(--muted)" }}>
+            <div style={{ marginTop: 18, paddingTop: 12, borderTop: "1px dashed rgba(23,25,26,.2)", display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", fontSize: 10, color: "var(--muted)" }}>
               <span>证据层：数字来自成分表计算；性味/进补只做文化标签，不参与筛选；每条推荐带来源。</span>
               <span className="mono">非医疗建议</span>
             </div>
           </div>
 
-          <div style={{ background: ink, color: paper, padding: 28, position: "relative" }}>
-            <div className="mono" style={{ fontSize: 9, letterSpacing: ".18em", color: "rgba(246,241,228,.55)" }}>一席 · YI XI</div>
+          <div style={{ background: indigo, color: paper, padding: 28, position: "relative" }}>
+            <div className="mono" style={{ fontSize: 9, letterSpacing: ".18em", color: "rgba(245,244,238,.55)" }}>一席 · YI XI</div>
             <h2 className="serif" style={{ fontSize: 27, lineHeight: 1.45, margin: "10px 0 14px" }}>
               今天多做了一份，<br />留一席给你。
             </h2>
-            <p style={{ fontSize: 12, lineHeight: 1.9, color: "rgba(246,241,228,.72)" }}>
+            <p style={{ fontSize: 12, lineHeight: 1.9, color: "rgba(245,244,238,.72)" }}>
               不是优惠券，是一张可以递出去的卡：一道菜、一个时间、一个地方。
               对方扫码领取，你们见面；吃完，这张卡记进「共食账」。
             </p>
-            <div style={{ marginTop: 18, background: "#fffdf6", color: ink, padding: "18px 20px", transform: "rotate(1.2deg)" }}>
+            <div style={{ marginTop: 18, background: "#fbfaf6", color: ink, padding: "18px 20px", transform: "rotate(1.2deg)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 9, color: "var(--muted)" }}>
                 <span>一席 · 小雪 017</span><span>2026-11-30 12:00</span>
               </div>
               <div className="serif" style={{ fontSize: 19, margin: "8px 0 4px" }}>寂照庵 · 一碗豌豆尖素面</div>
               <div style={{ fontSize: 11, color: "var(--muted)" }}>苍山 · 感通寺上方 · 需爬 20 分钟</div>
-              <div className="mono" style={{ fontSize: 9, marginTop: 10, borderTop: "1px dashed rgba(43,33,24,.25)", paddingTop: 8 }}>
+              <div className="mono" style={{ fontSize: 9, marginTop: 10, borderTop: "1px dashed rgba(23,25,26,.25)", paddingTop: 8 }}>
                 CODE YX-小雪-017 · 留给：________
               </div>
             </div>
-            <div style={{ marginTop: 16, fontSize: 10, color: "rgba(246,241,228,.55)", lineHeight: 1.8 }}>
+            <div style={{ marginTop: 16, fontSize: 10, color: "rgba(245,244,238,.55)", lineHeight: 1.8 }}>
               可以买（稻米），也可以自己做（一张手写卡）。领取后可以「再留一席」给下一个人。
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="container" style={{ padding: "8px 24px 50px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, flexWrap: "wrap" }}>
+          <div>
+            <div className="eyebrow" style={{ color: clay }}>为什么是今天</div>
+            <h2 className="section-title" style={{ margin: "8px 0 0" }}>节气 → 气候 → 营养 → 这一口。</h2>
+          </div>
+          <div style={{ fontSize: 10, color: "var(--muted)", maxWidth: 280, lineHeight: 1.8 }}>
+            不是「推荐」，是一条说得清的链：每条都有出处，每个数字都由成分表算。
+          </div>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-4" style={{ marginTop: 20 }}>
+          {day.steps.map((s, i) => (
+            <div key={s.k} className="card" style={{ padding: 18 }}>
+              <div className="mono" style={{ fontSize: 9, color: clay }}>{String(i + 1).padStart(2, "0")} · {s.tag}</div>
+              <div className="serif" style={{ fontSize: 18, margin: "6px 0 4px" }}>{s.k}</div>
+              <div style={{ fontSize: 12, lineHeight: 1.7 }}>{s.t}</div>
+              <div style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.8, marginTop: 6 }}>{s.d}</div>
+            </div>
+          ))}
+        </div>
+
+        <AiWhy date="2026-11-28" />
+
+        <div className="grid gap-4 md:grid-cols-3" style={{ marginTop: 18 }}>
+          {day.dishes.map((d) => (
+            <div key={d.id} className="card" style={{ padding: 20 }}>
+              <div className="serif" style={{ fontSize: 20 }}>{d.name}</div>
+              <p style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.8, margin: "6px 0 8px" }}>{d.blurb}</p>
+              <div className="mono" style={{ fontSize: 9, color: "var(--muted)" }}>
+                {d.estimate.kcal} kcal · 蛋白 {d.estimate.protein}g · 纤维 {d.estimate.fiber}g · 钙 {d.estimate.calcium}mg
+              </div>
+              <div style={{ marginTop: 10, fontSize: 11, lineHeight: 1.9 }}>
+                {d.why.map((w, i) => (
+                  <div key={i} style={{ color: i === 0 ? "var(--ink)" : "var(--muted)" }}>
+                    {i === 0 ? "为什么：" : "· "}{w}
+                  </div>
+                ))}
+                <div style={{ marginTop: 6 }}>怎么烧：{d.cook}</div>
+                <div>去哪买：{d.where} · {d.cost}</div>
+              </div>
+              <div style={{ fontSize: 9, color: "var(--muted)", marginTop: 10, borderTop: "1px dashed rgba(23,25,26,.2)", paddingTop: 8 }}>
+                来源：{d.citations.map((c: any) => c.title).join(" / ")}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -114,7 +165,7 @@ export default function Shiguang() {
             {stamps.map((s, i) => {
               const filled = ["小雪", "立冬", "霜降"].includes(s);
               return (
-                <div key={s} style={{ aspectRatio: "1", border: "1px solid " + (filled ? "rgba(163,74,42,.55)" : "rgba(43,33,24,.16)"), borderRadius: "50%", display: "grid", placeItems: "center", color: filled ? clay : "rgba(43,33,24,.35)", fontFamily: "var(--serif)", fontSize: 13, transform: filled ? "rotate(-6deg)" : "none", background: filled ? "rgba(163,74,42,.05)" : "transparent" }}>
+                <div key={s} style={{ aspectRatio: "1", border: "1px solid " + (filled ? "rgba(163,74,42,.55)" : "rgba(23,25,26,.16)"), borderRadius: "50%", display: "grid", placeItems: "center", color: filled ? clay : "rgba(23,25,26,.35)", fontFamily: "var(--serif)", fontSize: 13, transform: filled ? "rotate(-6deg)" : "none", background: filled ? "rgba(163,74,42,.05)" : "transparent" }}>
                   {s}
                 </div>
               );
@@ -134,7 +185,7 @@ export default function Shiguang() {
                 ["古城线", "北门市场 → 慈缘斋（绿玉路 207 号）→ 无相颂（叶榆路 95 号）", "慈缘斋免费/随喜 · 周三休 · 一餐 ↔ 1 小时义工；无相颂 12:00–13:30 / 18:00–20:30"],
                 ["洱海线", "才村 → 素方舟 → 喜洲（无相颂喜洲店 / 粑粑）", "零废弃市集 · 喜洲粑粑甜味也抹猪油（显式标注）"],
               ].map(([t, route, note]) => (
-                <div key={t} style={{ borderTop: "1px solid rgba(43,33,24,.16)", paddingTop: 10, display: "grid", gridTemplateColumns: "70px 1fr", gap: 12 }}>
+                <div key={t} style={{ borderTop: "1px solid rgba(23,25,26,.16)", paddingTop: 10, display: "grid", gridTemplateColumns: "70px 1fr", gap: 12 }}>
                   <div className="serif" style={{ fontSize: 16 }}>{t}</div>
                   <div>
                     <div style={{ fontSize: 12 }}>{route}</div>
@@ -148,7 +199,7 @@ export default function Shiguang() {
               地图用手绘 + 地点卡，不接地图 API。
             </p>
 
-            <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px dashed rgba(43,33,24,.25)" }}>
+            <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px dashed rgba(23,25,26,.25)" }}>
               <div className="eyebrow" style={{ color: clay }}>点单前先看</div>
               <div className="serif" style={{ fontSize: 19, margin: "6px 0 12px" }}>“素”不是形容词，是五个字段。</div>
               <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", fontSize: 10 }}>
@@ -159,7 +210,7 @@ export default function Shiguang() {
                   ["猪油", "喜洲粑粑甜味也抹熟猪油"],
                   ["骨汤", "饵丝/米线默认骨汤"],
                 ].map(([k, v]) => (
-                  <div key={k} style={{ border: "1px solid rgba(43,33,24,.16)", borderRadius: 8, padding: "8px 10px" }}>
+                  <div key={k} style={{ border: "1px solid rgba(23,25,26,.16)", borderRadius: 8, padding: "8px 10px" }}>
                     <div className="serif" style={{ fontSize: 13 }}>{k}</div>
                     <div style={{ color: "var(--muted)", marginTop: 3, lineHeight: 1.6 }}>{v}</div>
                   </div>
@@ -174,14 +225,14 @@ export default function Shiguang() {
           <div>
             <div className="eyebrow" style={{ color: clay }}>共食账 · 不记钱</div>
             <h2 className="section-title" style={{ margin: "8px 0 14px" }}>今年，你被谁请过饭？</h2>
-            <div style={{ background: "#fffdf6", border: "1px solid rgba(43,33,24,.16)", padding: "10px 22px" }}>
+            <div style={{ background: "#fbfaf6", border: "1px solid rgba(23,25,26,.16)", padding: "10px 22px" }}>
               {[
                 ["11-20", "你在慈缘斋帮厨 1 小时，换了一餐", "一餐 ↔ 1 小时"],
                 ["11-22", "恭喜在寂照庵留了一席给你", "寂照庵 · 素斋"],
                 ["11-24", "你教了 3 个人腌紫萝卜", "共食时 2h"],
                 ["11-26", "你把无相颂的一席再留给了小北", "传递 · 第 2 手"],
               ].map(([d, t, s]) => (
-                <div key={d} style={{ display: "grid", gridTemplateColumns: "52px 1fr auto", gap: 10, alignItems: "baseline", padding: "12px 0", borderTop: "1px solid rgba(43,33,24,.1)" }}>
+                <div key={d} style={{ display: "grid", gridTemplateColumns: "52px 1fr auto", gap: 10, alignItems: "baseline", padding: "12px 0", borderTop: "1px solid rgba(23,25,26,.1)" }}>
                   <span className="mono" style={{ fontSize: 9, color: "var(--muted)" }}>{d}</span>
                   <span style={{ fontSize: 12 }}>{t}</span>
                   <span style={{ fontSize: 9, color: clay }}>{s}</span>
@@ -198,30 +249,30 @@ export default function Shiguang() {
       <section style={{ background: green, color: paper, padding: "50px 0" }}>
         <div className="container grid gap-10 md:grid-cols-[1.05fr_.95fr]">
           <div>
-            <div className="mono" style={{ fontSize: 9, letterSpacing: ".18em", color: "rgba(246,241,228,.55)" }}>七日素光 · 节点赞助</div>
+            <div className="mono" style={{ fontSize: 9, letterSpacing: ".18em", color: "rgba(245,244,238,.55)" }}>七日素光 · 节点赞助</div>
             <h2 className="serif" style={{ fontSize: 30, lineHeight: 1.45, margin: "10px 0 14px" }}>
               连续七天，<br />把一餐吃成一张章。
             </h2>
-            <p style={{ fontSize: 13, lineHeight: 1.95, color: "rgba(246,241,228,.78)" }}>
+            <p style={{ fontSize: 13, lineHeight: 1.95, color: "rgba(245,244,238,.78)" }}>
               节点出 500 份稻米做池子：7 天打卡满 5 天，得 200 稻米 + 一份当季菜盒；
               满 7 天，再得一张「一席」卡，可以留给自己，也可以留给别人。
             </p>
             <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
               {["拍照", "地点", "同伴确认", "随机抽查"].map((x) => (
-                <span key={x} className="tag" style={{ color: paper, borderColor: "rgba(246,241,228,.3)" }}>{x}</span>
+                <span key={x} className="tag" style={{ color: paper, borderColor: "rgba(245,244,238,.3)" }}>{x}</span>
               ))}
             </div>
           </div>
-          <div style={{ background: "rgba(246,241,228,.08)", border: "1px solid rgba(246,241,228,.2)", padding: 22 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "rgba(246,241,228,.7)" }}>
+          <div style={{ background: "rgba(245,244,238,.08)", border: "1px solid rgba(245,244,238,.2)", padding: 22 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "rgba(245,244,238,.7)" }}>
               <span>第 4 天 / 7</span><span>已盖 4 章</span>
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
               {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                <div key={d} style={{ flex: 1, aspectRatio: "1", borderRadius: "50%", border: "1px solid rgba(246,241,228,.4)", display: "grid", placeItems: "center", fontFamily: "var(--serif)", fontSize: 12, background: d <= 4 ? "rgba(246,241,228,.16)" : "transparent", color: d <= 4 ? paper : "rgba(246,241,228,.4)" }}>{d}</div>
+                <div key={d} style={{ flex: 1, aspectRatio: "1", borderRadius: "50%", border: "1px solid rgba(245,244,238,.4)", display: "grid", placeItems: "center", fontFamily: "var(--serif)", fontSize: 12, background: d <= 4 ? "rgba(245,244,238,.16)" : "transparent", color: d <= 4 ? paper : "rgba(245,244,238,.4)" }}>{d}</div>
               ))}
             </div>
-            <div style={{ marginTop: 18, fontSize: 11, lineHeight: 1.9, color: "rgba(246,241,228,.7)" }}>
+            <div style={{ marginTop: 18, fontSize: 11, lineHeight: 1.9, color: "rgba(245,244,238,.7)" }}>
               奖励走「领取码 / Rice 任务」，应用不增发、不转账；节点是出资方。
             </div>
           </div>
@@ -233,7 +284,7 @@ export default function Shiguang() {
           <div>
             <div className="eyebrow" style={{ color: clay }}>为什么是大理</div>
             <h2 className="section-title" style={{ margin: "8px 0 12px" }}>一座每天都在吃素的城市。</h2>
-            <ul style={{ fontSize: 13, lineHeight: 2, color: "rgba(43,33,24,.7)", paddingLeft: 18 }}>
+            <ul style={{ fontSize: 13, lineHeight: 2, color: "rgba(23,25,26,.7)", paddingLeft: 18 }}>
               <li>2026 上半年大理市旅居人口近 20 万，旅居创业相关市场主体 3.7 万户。</li>
               <li>古城有一条 424 米、13 家素食的街；素方舟聚集 70+ 生态农人。</li>
               <li>寂照庵的素斋排队、感通寺的斋饭、喜洲的粑粑、白族的腌菜——素食不是小众，是日常。</li>
@@ -248,10 +299,10 @@ export default function Shiguang() {
               ["完成 20", "3.5", "一餐/一席/一章即可闭环；全量地图可砍"],
               ["市场 15", "4", "20 万旅居人口；餐厅/农场/社区都可合作"],
             ].map(([k, v, d]) => (
-              <div key={k} style={{ display: "grid", gridTemplateColumns: "70px 40px 1fr", gap: 12, alignItems: "baseline", borderTop: "1px solid rgba(43,33,24,.16)", paddingTop: 10 }}>
+              <div key={k} style={{ display: "grid", gridTemplateColumns: "70px 40px 1fr", gap: 12, alignItems: "baseline", borderTop: "1px solid rgba(23,25,26,.16)", paddingTop: 10 }}>
                 <span className="mono" style={{ fontSize: 9, color: "var(--muted)" }}>{k}</span>
                 <span className="serif" style={{ fontSize: 21, color: clay }}>{v}</span>
-                <span style={{ fontSize: 11, color: "rgba(43,33,24,.66)", lineHeight: 1.7 }}>{d}</span>
+                <span style={{ fontSize: 11, color: "rgba(23,25,26,.66)", lineHeight: 1.7 }}>{d}</span>
               </div>
             ))}
           </div>

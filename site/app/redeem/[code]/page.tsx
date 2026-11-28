@@ -12,7 +12,7 @@ export default async function RedeemPage({ params }: { params: Promise<{ code: s
   const done = Boolean(seat.redeemed_at);
 
   return (
-    <div style={{ background: "#f6f1e4", minHeight: "100vh" }}>
+    <div style={{ background: "#f5f4ee", minHeight: "100vh" }}>
       <div className="container" style={{ paddingTop: 40, paddingBottom: 80, maxWidth: 720 }}>
         <div className="eyebrow" style={{ color: "var(--seal)" }}>店员核销 · 一桌一次</div>
         <h1 className="h-display" style={{ fontSize: 36, margin: "10px 0 8px" }}>

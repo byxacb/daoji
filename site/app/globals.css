@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f7f4eb;
-  --paper-2: #fbf9f3;
-  --ink: #1b2a23;
-  --muted: #5e6b62;
-  --line: rgba(27, 42, 35, 0.14);
-  --green: #1e5b43;
-  --green-deep: #143d2d;
-  --seal: #b23a2e;
-  --gold: #b98b3e;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", serif;
-  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --paper: #f5f4ee;
+  --paper-2: #fbfaf6;
+  --wall: #e6e4da;
+  --ink: #17191a;
+  --muted: #4a4e4b;
+  --line: rgba(23, 25, 26, 0.12);
+  --green: #2a5341;
+  --green-deep: #1e3a50;
+  --indigo: #1e3a50;
+  --seal: #a63a2b;
+  --gold: #bfa05c;
+  --mist: #8e9a96;
+  --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --sans: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -46,7 +49,7 @@ button { font-family: inherit; }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-mark {
-  width: 30px; height: 30px; border-radius: 9px; background: var(--green); color: #f7f4eb;
+  width: 30px; height: 30px; border-radius: 2px; background: var(--green); color: #f7f4eb;
   display: grid; place-items: center; font-family: var(--serif); font-size: 15px; font-weight: 600;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
 }
@@ -56,7 +59,7 @@ button { font-family: inherit; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border-radius: 999px; padding: 11px 20px; font-size: 14px; font-weight: 500;
+  border-radius: 2px; padding: 11px 20px; font-size: 14px; font-weight: 500;
   border: 1px solid var(--line); background: transparent; color: var(--ink);
   cursor: pointer; transition: all .18s ease; white-space: nowrap;
 }
@@ -67,25 +70,25 @@ button { font-family: inherit; }
 .btn-sm { padding: 8px 14px; font-size: 13px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
-.card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 20px; }
+.card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 4px; }
 .tag {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11px; letter-spacing: 0.08em; padding: 5px 10px; border-radius: 999px;
+  font-size: 11px; letter-spacing: 0.08em; padding: 5px 10px; border-radius: 2px;
   border: 1px solid var(--line); color: var(--muted); background: rgba(255,255,255,.4);
   white-space: nowrap;
 }
 .tag-green { color: var(--green); border-color: rgba(30,91,67,.28); background: rgba(30,91,67,.06); }
 .tag-seal { color: var(--seal); border-color: rgba(178,58,46,.28); background: rgba(178,58,46,.06); }
 
-.section { padding: 76px 0; border-top: 1px solid var(--line); }
+.section { padding: 104px 0; border-top: 1px solid var(--line); }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
 .section-title { font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); font-weight: 600; letter-spacing: -0.01em; }
 
 .capacity { height: 4px; border-radius: 999px; background: rgba(30,91,67,.12); overflow: hidden; }
 .capacity > i { display: block; height: 100%; background: var(--green); border-radius: 999px; }
 
-.promise-card { overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
-.promise-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(27,42,35,.35); }
+.promise-card { overflow: hidden; transition: border-color .2s ease; }
+.promise-card:hover { border-color: var(--green); }
 .promise-media { position: relative; aspect-ratio: 16/10; overflow: hidden; background: #e6e1d3; }
 .promise-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
 .promise-card:hover .promise-media img { transform: scale(1.03); }
@@ -146,7 +149,7 @@ button { font-family: inherit; }
   .nav .tag { display: none; }
   .nav .btn-ghost { display: none; }
   .nav .btn-sm { padding: 8px 13px; font-size: 12px; }
-  .section { padding: 54px 0; }
+  .section { padding: 64px 0; }
   .section-head { flex-direction: column; align-items: flex-start; }
   .deed { padding: 24px; }
 }

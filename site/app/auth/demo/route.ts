@@ -6,7 +6,7 @@ function login(req: Request, next: string) {
   const user = ensureDemoUser();
   const sid = createSession(user.id);
   const res = NextResponse.redirect(new URL(next, req.url), 303);
-  res.cookies.set(SESSION_COOKIE, sid, sessionCookieOptions());
+  res.cookies.set(SESSION_COOKIE, sid, sessionCookieOptions(req));
   return res;
 }
 

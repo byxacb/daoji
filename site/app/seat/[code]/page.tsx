@@ -17,10 +17,10 @@ export default async function SeatPage({ params, searchParams }: { params: Promi
   const claimer = seat.claimer_id ? getUser(seat.claimer_id) : null;
   const user = await currentUser();
   const base = await requestBase();
-  const qr = await QRCode.toString(base + "/seat/" + seat.code, { type: "svg", margin: 0, width: 132, color: { dark: "#2b2118", light: "#fffdf6" } });
+  const qr = await QRCode.toString(base + "/seat/" + seat.code, { type: "svg", margin: 0, width: 132, color: { dark: "#17191a", light: "#fbfaf6" } });
 
   return (
-    <div style={{ background: "#f6f1e4", color: "#2b2118", minHeight: "100vh" }}>
+    <div style={{ background: "#f5f4ee", color: "#17191a", minHeight: "100vh" }}>
       <div className="container" style={{ paddingTop: 40, paddingBottom: 80, maxWidth: 760 }}>
         <div className="eyebrow" style={{ color: "var(--seal)" }}>一席 · 不是优惠券</div>
         <h1 className="h-display" style={{ fontSize: 38, margin: "10px 0 8px" }}>
@@ -34,36 +34,36 @@ export default async function SeatPage({ params, searchParams }: { params: Promi
             : (giver ? "@" + (giver.handle || giver.name) + " 留的" : "一张卡") + "：一道菜、一个时间、一个地方。收下后，你们见面；吃完，记进共食账。"}
         </p>
 
-        <div style={{ marginTop: 24, background: "#2b2118", color: "#f6f1e4", padding: 28 }}>
+        <div style={{ marginTop: 24, background: "#1e3a50", color: "#f5f4ee", padding: 28 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
             <div>
               <div className="serif" style={{ fontSize: 26, letterSpacing: ".12em" }}>一席</div>
-              <div className="mono" style={{ fontSize: 9, letterSpacing: ".16em", color: "rgba(246,241,228,.6)", marginTop: 4 }}>YI XI · {seat.code} · {seat.mode === "liuxi" ? "留席" : "合符"}</div>
+              <div className="mono" style={{ fontSize: 9, letterSpacing: ".16em", color: "rgba(245,244,238,.6)", marginTop: 4 }}>YI XI · {seat.code} · {seat.mode === "liuxi" ? "留席" : "合符"}</div>
             </div>
-            <div className="mono" style={{ fontSize: 10, color: "rgba(246,241,228,.6)", textAlign: "right" }}>
+            <div className="mono" style={{ fontSize: 10, color: "rgba(245,244,238,.6)", textAlign: "right" }}>
               {seat.at || "时间待约"}<br />{seat.place}
             </div>
           </div>
 
-          <div style={{ background: "#fffdf6", color: "#2b2118", padding: "22px 24px", marginTop: 20, transform: "rotate(-0.8deg)" }}>
+          <div style={{ background: "#fbfaf6", color: "#17191a", padding: "22px 24px", marginTop: 20, transform: "rotate(-0.8deg)" }}>
             <div className="serif" style={{ fontSize: 24, lineHeight: 1.4 }}>{seat.place} · {seat.dish}</div>
             <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{seat.note || "今天多做了一份，留给你。"}</div>
-            <div className="mono" style={{ fontSize: 10, color: "var(--muted)", marginTop: 14, borderTop: "1px dashed rgba(43,33,24,.25)", paddingTop: 10 }}>
+            <div className="mono" style={{ fontSize: 10, color: "var(--muted)", marginTop: 14, borderTop: "1px dashed rgba(23,25,26,.25)", paddingTop: 10 }}>
               留给：{claimer ? "@" + (claimer.handle || claimer.name) : "________"}
             </div>
           </div>
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 18, gap: 16, flexWrap: "wrap" }}>
-            <div style={{ fontSize: 10, color: "rgba(246,241,228,.6)", lineHeight: 1.8, maxWidth: 360 }}>
+            <div style={{ fontSize: 10, color: "rgba(245,244,238,.6)", lineHeight: 1.8, maxWidth: 360 }}>
               一席不可兑现、不可转让炒作；寺院斋饭只做到店打卡，不代售、不配送。<br />
               领取后可以「再留一席」给下一个人。
             </div>
-            <div dangerouslySetInnerHTML={{ __html: qr }} style={{ width: 132, height: 132, background: "#fffdf6", padding: 6 }} />
+            <div dangerouslySetInnerHTML={{ __html: qr }} style={{ width: 132, height: 132, background: "#fbfaf6", padding: 6 }} />
           </div>
         </div>
 
         {matched && seat.table_code && (
-          <div style={{ marginTop: 20, border: "1px dashed rgba(43,33,24,.35)", padding: "16px 18px", background: "rgba(255,253,246,.6)" }}>
+          <div style={{ marginTop: 20, border: "1px dashed rgba(23,25,26,.35)", padding: "16px 18px", background: "rgba(255,253,246,.6)" }}>
             <div className="eyebrow">同桌码 · 给店员扫</div>
             <div className="mono" style={{ fontSize: 26, letterSpacing: ".12em", marginTop: 4 }}>{seat.table_code}</div>
             <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4, lineHeight: 1.8 }}>
