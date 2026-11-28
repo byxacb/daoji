@@ -17,9 +17,9 @@ export default async function HelpPage() {
     <div style={{ background: "var(--paper)", color: "var(--ink)" }}>
       <section className="container" style={{ paddingTop: 44, paddingBottom: 26, maxWidth: 900 }}>
         <div className="eyebrow" style={{ color: "var(--seal)" }}>互助 · 桌边的事</div>
-        <h1 className="h-display" style={{ fontSize: "clamp(36px,5vw,56px)", margin: "10px 0 8px" }}>帮忙可以被感谢，<br />但不能被定价。</h1>
+        <h1 className="h-display" style={{ fontSize: "clamp(36px,5vw,56px)", margin: "10px 0 8px" }}>发一个需求，<br />等一个人接。</h1>
         <p style={{ fontSize: 14, lineHeight: 1.95, color: "rgba(23,25,26,.66)", maxWidth: 620 }}>
-          发一个具体需求，等一个人接；完成由双方确认。人情 0 米；只有节点任务才走稻米，金额由节点定，不按小时计价。
+          写清要什么、在哪、什么时候；完成由双方确认。人情 0 米。
         </p>
         <div style={{ display: "flex", gap: 14, marginTop: 12, fontSize: 11, color: "var(--muted)" }}>
           <Link href="/today">今日食养</Link>
@@ -41,7 +41,7 @@ export default async function HelpPage() {
         <div style={{ marginTop: 26 }}>
           <div className="eyebrow">桌上的事</div>
           {needs.length === 0 && (
-            <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 10 }}>还没有需求。第一件，可以很小：带一把菜、借一把梯子、教一个做法。</p>
+            <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 10 }}>还没有需求。</p>
           )}
           <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
             {needs.map((n) => (
@@ -67,7 +67,7 @@ export default async function HelpPage() {
         </div>
 
         <p style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.9, marginTop: 20 }}>
-          规则：不竞拍、不按小时计价、不折现；同一对每周最多 2 次；没来的人 7 天冷却，不做评分。礼簿只记已完成，不记金额。
+          不竞拍、不按小时计价、不折现；同一对每周最多 2 次；没来的人 7 天冷却。
         </p>
       </section>
     </div>

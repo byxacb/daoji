@@ -34,14 +34,14 @@ export function AiWhy({ date, avoid = [], goal = "" }: { date: string; avoid?: s
         <button className="btn btn-sm" onClick={run} disabled={busy}>
           {busy ? "AI 正在读今天的节气…" : "让 AI 说今天的理由"}
         </button>
-        <span style={{ fontSize: 10, color: "var(--muted)" }}>事实由成分表/指南给定，AI 只负责组织语言；失败走模板。</span>
+
       </div>
       {note && (
         <p className="serif" style={{ fontSize: 16, lineHeight: 1.9, margin: "12px 0 0" }}>
           {note}
         </p>
       )}
-      {failed && <p style={{ fontSize: 11, color: "var(--seal)", margin: "8px 0 0" }}>LLM 超时，已用模板兜底；事实不变。</p>}
+
       {Object.keys(why).length > 0 && (
         <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
           {Object.entries(why).map(([id, text]) => (

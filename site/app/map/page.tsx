@@ -35,7 +35,7 @@ export default function MapPage() {
           </p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: 30, marginTop: 26, alignItems: "start" }}>
+        <div className="map-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: 30, marginTop: 26, alignItems: "start" }}>
           <div style={{ position: "relative", border: "1px solid rgba(23,25,26,.16)", background: "#f5f4ee", aspectRatio: "800 / 540" }}>
             <DaliMap />
             {places.map((p) => {

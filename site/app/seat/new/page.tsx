@@ -25,7 +25,7 @@ export default async function NewSeat({ searchParams }: { searchParams: Promise<
         <SeatForm initialPlace={sp.place} initialDish={sp.dish} initialMode={sp.mode} />
       </div>
       <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 16 }}>
-        一席卡不是优惠券，不能兑现；寺院斋饭只做到店打卡，不代售、不配送。
+        一席不可兑现；寺院斋饭只到店打卡，不代售、不配送。
       </p>
     </div>
   );

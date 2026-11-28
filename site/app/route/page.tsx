@@ -5,13 +5,12 @@ export default function RoutePage() {
   return (
     <div style={{ background: "var(--paper)", color: "var(--ink)" }}>
       <section className="container" style={{ paddingTop: 54, paddingBottom: 34 }}>
-        <div className="eyebrow" style={{ color: "var(--seal)" }}>03 文创文旅 · 素食文化与创新文旅</div>
+        <div className="eyebrow" style={{ color: "var(--seal)" }}>苍洱素行 · 三条路线</div>
         <h1 className="h-display" style={{ fontSize: "clamp(40px,5.6vw,66px)", margin: "14px 0 14px" }}>
           三条路线，<br />三种走进大理的方式。
         </h1>
         <p style={{ fontSize: 15, lineHeight: 2, color: "rgba(23,25,26,.66)", maxWidth: 620 }}>
-          不是美食榜，是三条有人讲、有出处、有礼仪的素食路线。
-          半日、一日、两日；一顿面、一顿斋饭、一桌白族素宴。
+          半日、一日、两日；含导览、讲解与一顿饭。
         </p>
         <Link href="/map" className="btn btn-sm" style={{ marginTop: 16 }}>看苍洱席图</Link>
       </section>

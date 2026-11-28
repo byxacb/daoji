@@ -153,3 +153,9 @@ button { font-family: inherit; }
   .section-head { flex-direction: column; align-items: flex-start; }
   .deed { padding: 24px; }
 }
+
+@media (max-width: 860px) {
+  .map-grid, .detail-grid { grid-template-columns: 1fr !important; }
+  .detail-aside { position: static !important; }
+}
+@media (max-width: 860px) { .hero-art { min-height: 240px !important; } }

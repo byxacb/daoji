@@ -8,8 +8,8 @@ function climateLine(w: WeatherLike) {
   const max = nums.length ? Math.max(...nums) : 20;
   if (max >= 28) return "湿热、日照强：多汤水、少油，优先当季瓜果。";
   if (w.humidity >= 70) return "湿度高、温差较大：少油、汤水，注意食材新鲜与彻底加热。";
-  if (min <= 5) return "干冷、昼夜温差大：优先热食、汤水与当季蔬果；这是天气，不是体质诊断。";
-  return "温差较大、空气偏干：热食与当季蔬果为主；这是天气，不是体质诊断。";
+  if (min <= 5) return "干冷、昼夜温差大：优先热食、汤水与当季蔬果。";
+  return "温差较大、空气偏干：热食与当季蔬果为主。";
 }
 
 function seasonNote(month: number) {
@@ -111,13 +111,13 @@ export function whyToday(date = new Date("2026-11-28"), avoid: string[] = [], we
     {
       k: "营养",
       t: focus,
-      d: seasonNote(month) + " 不做体质诊断；全素人群另注意 B12、维生素 D、铁与锌。",
+      d: seasonNote(month) + " 全素注意 B12、维生素 D、铁与锌。",
       tag: "证据",
     },
     {
       k: "这一口",
       t: d.dishes.map((x) => x.name).join(" / "),
-      d: "当季 + 本地 + 缺口，三道菜互补；不承诺任何健康效果。",
+      d: "当季 + 本地 + 缺口，三道菜互补。",
       tag: "推荐",
     },
   ];

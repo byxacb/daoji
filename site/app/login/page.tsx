@@ -3,7 +3,7 @@ import { currentUser, safeNext } from "@/lib/auth";
 import { semiConfigured } from "@/lib/semi";
 
 const errors: Record<string, string> = {
-  semi_config: "Semi 登录尚未配置（缺少 client_id / secret / redirect_uri）。可以先用演示登录走通流程。",
+  semi_config: "Semi 登录暂不可用，请用演示登录。",
   denied: "你在 Semi 拒绝了授权，没有建立登录。",
   state: "回调缺少 state 或 code，已中止。",
   state_expired: "登录请求已过期（10 分钟），请重新发起。",
@@ -19,9 +19,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="container" style={{ paddingTop: 60, paddingBottom: 90, maxWidth: 720 }}>
       <div className="eyebrow">登录</div>
-      <h1 className="h-display" style={{ fontSize: 40, margin: "12px 0 10px" }}>用乡建身份，认领一季。</h1>
+      <h1 className="h-display" style={{ fontSize: 40, margin: "12px 0 10px" }}>登录</h1>
       <p className="muted" style={{ fontSize: 14, lineHeight: 1.9, maxWidth: 560 }}>
-        登录只用于识别认领人、绑定凭证与订单归属。我们只读取 sub、handle 与基础资料，不读取钱包，不替你签名。
+        用乡建身份登录，用于识别领取人与订单。
       </p>
 
       {sp.error && (
@@ -48,7 +48,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <span className="tag tag-green">正式</span>
               <h2 className="serif" style={{ fontSize: 20, margin: "12px 0 8px" }}>Semi 数字身份</h2>
               <p className="muted" style={{ fontSize: 12, lineHeight: 1.9 }}>
-                OAuth 2.0 + PKCE。跳转 Semi 授权页，同意后回到这里建立本地会话。
+                用 Semi 账号登录。
               </p>
             </div>
             {configured ? (
@@ -68,7 +68,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <span className="tag tag-seal">演示</span>
               <h2 className="serif" style={{ fontSize: 20, margin: "12px 0 8px" }}>演示登录</h2>
               <p className="muted" style={{ fontSize: 12, lineHeight: 1.9 }}>
-                不跳转 Semi，直接建立一个演示账号，用于今天跑通支付与凭证。UI 会标注“演示”。
+                不跳转，直接进入演示账号。
               </p>
             </div>
             <form action="/auth/demo" method="post" style={{ marginTop: 18 }}>
@@ -83,7 +83,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       )}
 
       <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 22, lineHeight: 1.8 }}>
-        演示登录不会写入乡建网络；正式登录只建立本地会话，token 用完即弃（见集成文档）。
+        演示登录不写入乡建网络。
       </p>
     </div>
   );

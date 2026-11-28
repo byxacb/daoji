@@ -19,13 +19,11 @@ async function Nav() {
           <span className="tag" style={{ marginLeft: 8 }}>苍洱素行</span>
         </Link>
         <nav className="nav-links" aria-label="主导航">
-          <Link href="/market#promises">承诺市集</Link>
           <Link href="/today">今日食养</Link>
           <Link href="/route">素食文旅</Link>
+          <Link href="/map">苍洱地图</Link>
           <Link href="/help">互助</Link>
-          <Link href="/ledger">承诺账本</Link>
-          <Link href="/how">为什么是承诺</Link>
-          <Link href="/console">发布者台</Link>
+          <Link href="/market#promises">承诺市集</Link>
         </nav>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {user ? (
@@ -53,8 +51,8 @@ function Footer() {
             <span className="brand-name">食光</span>
           </div>
           <p className="muted" style={{ fontSize: 13, lineHeight: 1.8, maxWidth: 360 }}>
-            一间只有六个展柜的私人博物馆：每天只开一个，展完就吃掉。
-            24 节气食养、三条大理素食路线、一席与互助；不碰资金池。
+            大理 24 节气食养、三条素食路线、一席与互助。
+            不碰资金池；寺院只到店吃、不代售。
           </p>
         </div>
         <div style={{ fontSize: 13, lineHeight: 2.1 }}>
@@ -68,13 +66,12 @@ function Footer() {
         </div>
         <div style={{ fontSize: 13, lineHeight: 2.1 }}>
           <div className="eyebrow" style={{ marginBottom: 10 }}>关于</div>
-          <div><Link href="/how">机制说明</Link></div>
           <div><a href="https://xjdao.xyz" target="_blank" rel="noreferrer">乡建 DAO</a></div>
-          <div><a href="https://github.com/xjdao2025/integration" target="_blank" rel="noreferrer">集成仓库</a></div>
+          <div><Link href="/market#promises">承诺市集</Link></div>
         </div>
       </div>
       <div className="container" style={{ marginTop: 36, paddingTop: 18, borderTop: "1px solid var(--line)", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", fontSize: 11, color: "var(--muted)" }}>
-        <span>食材/地点/价格采集 2026-11-28，以现场为准；演示期使用测试身份与测试稻米。</span>
+        <span>食材/地点/价格采集 2026-11-28，以现场为准。</span>
         <span>不兑法币 · 不抽成 · 不碰用户资金</span>
       </div>
     </footer>

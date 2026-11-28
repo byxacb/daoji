@@ -20,7 +20,7 @@ export default async function GuidePage({ params }: { params: Promise<{ id: stri
         <div className="eyebrow" style={{ color: "var(--seal)", marginTop: 22 }}>点位导览 · {g.seconds} 秒 · {g.place}</div>
         <h1 className="h-display" style={{ fontSize: "clamp(34px,4.8vw,54px)", margin: "10px 0 8px" }}>{g.title}</h1>
         <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.9 }}>
-          边走边听，或到店再听。稿子有出处、有礼仪；不是广告词。
+          90 秒，到店前听一遍。
         </p>
 
         <div style={{ marginTop: 26, borderTop: "1px solid rgba(23,25,26,.18)" }}>

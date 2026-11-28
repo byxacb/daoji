@@ -87,7 +87,7 @@
 - [x] 赛道/产品/商业/技术说明（本文件）
 - [x] 5 分钟演示脚本
 - [x] 90 秒视频（slideshow + 旁白：submission/shiguang-90s.mp4）
-- [x] 最终截图（shots/home-final.png、today-final.png、map.png、route-list.png、guide-jizhaoyan.png、checkin-reward2.png、hefu-print-v2.png）
+- [x] 最终截图（shots/home-final2.png、mobile-home-final2.png、today-final.png、map.png、route-list.png、guide-jizhaoyan.png、checkin-reward2.png、hefu-print-v2.png）
 - [x] Social Layer 文案（docs/SOCIAL-LAYER.md）
 - [ ] 真实 Semi/Rice 凭证（待人类）
 - [ ] 现场彩排一次（待人类）

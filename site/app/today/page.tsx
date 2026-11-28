@@ -105,7 +105,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </div>
               <div style={{ fontSize: 11, lineHeight: 1.9, marginTop: 10 }}>
                 <div>为什么：{d.why[0]}</div>
-                <div style={{ color: "var(--muted)" }}>{d.why[1]}</div>
               </div>
               <Link href={"/checkin?dish=" + encodeURIComponent(d.name)} className="btn btn-sm" style={{ marginTop: 10 }}>
                 今天吃了这个 → 盖章
@@ -136,7 +135,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <AiWhy date={dateISO} avoid={avoid} goal={goal} />
 
         <p style={{ fontSize: 10, color: "var(--muted)", lineHeight: 1.9, marginTop: 18 }}>
-          {day.disclaimer} 忌口只做硬过滤，不替代医生；孕期/慢病/服药请先问专业人员。
+          营养值为估算（±15%）；不构成医疗建议；忌口不替代医生。
         </p>
       </section>
     </div>

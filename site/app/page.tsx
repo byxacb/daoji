@@ -27,8 +27,7 @@ export default async function Home() {
               大理的冬天，<br />是从一碗<br />豌豆尖开始的。
             </h1>
             <p style={{ fontSize: 15, lineHeight: 2, color: "rgba(23,25,26,.66)", maxWidth: 470 }}>
-              24 个节气、59 样本地食材、30 道菜。今天吃什么、为什么、去哪买；
-              再留一席，给身边的人。
+              24 个节气、59 样本地食材、30 道菜。今天吃什么、为什么、去哪买。
             </p>
             <div style={{ display: "flex", gap: 12, marginTop: 26, flexWrap: "wrap" }}>
               <Link href="/today" className="btn btn-primary">今天吃什么</Link>
@@ -44,7 +43,7 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="fade-up" style={{ position: "relative", minHeight: 380, display: "grid", placeItems: "center" }}>
+          <div className="fade-up hero-art" style={{ position: "relative", minHeight: 380, display: "grid", placeItems: "center" }}>
             <img src="/img/bowl.svg" alt="一碗豌豆尖素面" style={{ width: "92%", maxWidth: 520, display: "block" }} />
             <div style={{ position: "absolute", top: -6, right: 0 }}>
               <TermRing active={day.term.name} size={116} />
@@ -63,14 +62,14 @@ export default async function Home() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, flexWrap: "wrap" }}>
           <div>
             <div className="eyebrow" style={{ color: "var(--seal)" }}>今日三菜 · {day.term.name}</div>
-            <h2 className="section-title" style={{ margin: "6px 0 0" }}>先看菜，再看理由。</h2>
+            <h2 className="section-title" style={{ margin: "6px 0 0" }}>今天吃什么</h2>
           </div>
           <Link href="/today" className="btn btn-sm">看完整食养 →</Link>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, marginTop: 18 }}>
           {day.dishes.map((d) => (
-            <Link key={d.id} href={"/today?dish=" + encodeURIComponent(d.name)} className="card" style={{ padding: 18, display: "block" }}>
+            <Link key={d.id} href="/today" className="card" style={{ padding: 18, display: "block" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                 <div className="serif" style={{ fontSize: 21 }}>{d.name}</div>
                 <IngredientIcon kind={kindFor[d.id] ?? "rice"} size={40} />
@@ -87,7 +86,7 @@ export default async function Home() {
       <section className="container" style={{ padding: "26px 24px 46px", maxWidth: 1200 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, flexWrap: "wrap" }}>
           <div>
-            <div className="eyebrow" style={{ color: "var(--seal)" }}>03 文创文旅 · 素食文化</div>
+            <div className="eyebrow" style={{ color: "var(--seal)" }}>三条路线</div>
             <h2 className="section-title" style={{ margin: "6px 0 0" }}>三条路线，一张席图。</h2>
           </div>
           <Link href="/map" className="btn btn-sm">看苍洱席图 →</Link>
@@ -117,8 +116,8 @@ export default async function Home() {
           </Link>
           <Link href="/help" className="card" style={{ padding: 26, display: "block" }}>
             <div className="mono" style={{ fontSize: 9, letterSpacing: ".16em", color: "var(--muted)" }}>互助 · 桌边的事</div>
-            <h2 className="serif" style={{ fontSize: 26, lineHeight: 1.45, margin: "8px 0 10px" }}>帮忙可以被感谢，<br />但不能被定价。</h2>
-            <p style={{ fontSize: 11, lineHeight: 1.9, color: "var(--muted)" }}>发一个具体需求，等一个人接；完成由双方确认。人情 0 米。</p>
+            <h2 className="serif" style={{ fontSize: 26, lineHeight: 1.45, margin: "8px 0 10px" }}>发一个需求，<br />等一个人接。</h2>
+            <p style={{ fontSize: 11, lineHeight: 1.9, color: "var(--muted)" }}>写清要什么、在哪、什么时候；完成由双方确认。人情 0 米。</p>
             <div style={{ marginTop: 14, fontSize: 11, color: "var(--seal)" }}>去互助 →</div>
           </Link>
         </div>
@@ -127,7 +126,7 @@ export default async function Home() {
       <section style={{ background: "#e6e4da", padding: "22px 0" }}>
         <div className="container" style={{ maxWidth: 1200, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           <div style={{ fontSize: 11, color: "rgba(23,25,26,.65)" }}>
-            乡建承诺市集：稻米认领收成、房间、课程；保留为支付与凭证底座。
+            稻米市集：收成、房间、课程。
           </div>
           <Link href="/market" className="btn btn-sm">去市集 →</Link>
         </div>

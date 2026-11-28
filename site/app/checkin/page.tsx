@@ -13,7 +13,7 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
       <div className="container" style={{ paddingTop: 60, paddingBottom: 90, maxWidth: 620 }}>
         <div className="eyebrow">今日盖章</div>
         <h1 className="h-display" style={{ fontSize: 38, margin: "12px 0 10px" }}>先登录，再盖这一章。</h1>
-        <p className="muted" style={{ fontSize: 14, lineHeight: 1.9 }}>登录只用于记录你的节气印章，不公开、不排名。</p>
+        <p className="muted" style={{ fontSize: 14, lineHeight: 1.9 }}>登录后记录你的章，不公开。</p>
         <Link href="/login?next=/checkin" className="btn btn-primary" style={{ marginTop: 20 }}>登录</Link>
       </div>
     );
@@ -33,7 +33,7 @@ export default async function CheckinPage({ searchParams }: { searchParams: Prom
           <div className="eyebrow">{day.term.name} · 第 {count} / 7 天</div>
           <h1 className="h-display" style={{ fontSize: 38, margin: "10px 0 6px" }}>今天，盖一个章。</h1>
           <p className="muted" style={{ fontSize: 13, lineHeight: 1.8 }}>
-            {day.term.line} 打卡只记录，不承诺健康效果；奖励来自节点赞助。
+            {day.term.line} 一天一章；奖励来自节点赞助。
           </p>
         </div>
         <Link href="/seat/new" className="btn btn-sm">留一席</Link>

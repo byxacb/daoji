@@ -22,16 +22,16 @@ export default async function SeatPage({ params, searchParams }: { params: Promi
   return (
     <div style={{ background: "#f5f4ee", color: "#17191a", minHeight: "100vh" }}>
       <div className="container" style={{ paddingTop: 40, paddingBottom: 80, maxWidth: 760 }}>
-        <div className="eyebrow" style={{ color: "var(--seal)" }}>一席 · 不是优惠券</div>
+        <div className="eyebrow" style={{ color: "var(--seal)" }}>一席</div>
         <h1 className="h-display" style={{ fontSize: 38, margin: "10px 0 8px" }}>
           {claimer ? "这一席，有人坐下了。" : half && !matched ? "这一半，在等另一半。" : matched ? "两半对上了。" : "有人给你留了一席。"}
         </h1>
         <p className="muted" style={{ fontSize: 14, lineHeight: 1.9 }}>
           {half && !matched
-            ? "这一半在你手里。另一个人拿着另一半；两半的毛边对上，这一席才生效。"
+            ? "这一半在你手里；两半对上才生效。"
             : matched && !claimer
-            ? "两半对上了。收下这一席，替留席的人坐一会儿；来的时候带一件不花钱的回礼。"
-            : (giver ? "@" + (giver.handle || giver.name) + " 留的" : "一张卡") + "：一道菜、一个时间、一个地方。收下后，你们见面；吃完，记进共食账。"}
+            ? "两半对上了。收下这一席，替留席的人坐一会儿。"
+            : (giver ? "@" + (giver.handle || giver.name) + " 留的" : "一张卡") + "：一道菜、一个时间、一个地方。收下后到店。"}
         </p>
 
         <div style={{ marginTop: 24, background: "#1e3a50", color: "#f5f4ee", padding: 28 }}>
@@ -102,9 +102,6 @@ export default async function SeatPage({ params, searchParams }: { params: Promi
           </p>
         )}
 
-        <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 18, lineHeight: 1.8 }}>
-          演示：这一席由 {giver ? "@" + (giver.handle || giver.name) : "一位成员"} 留下；真实场景里，它可以是一碗面、一份菜，或一次一起买菜。
-        </p>
       </div>
     </div>
   );

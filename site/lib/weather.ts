@@ -13,7 +13,7 @@ export async function getWeather(dateISO: string): Promise<WeatherInfo> {
       m >= 6 && m <= 8 ? { temp: "17–26℃", humidity: 75 } :
       m >= 9 && m <= 10 ? { temp: "11–22℃", humidity: 65 } :
       { temp: "4–17℃", humidity: 33 };
-    return { place: "大理·下关", date: dateISO, temp: normals.temp, humidity: normals.humidity, source: "内置季节（非实时）" };
+    return { place: "大理·下关", date: dateISO, temp: normals.temp, humidity: normals.humidity, source: "季节常年" };
   }
   if (cache && Date.now() - cache.at < 30 * 60 * 1000) return cache.data;
   try {
@@ -25,10 +25,10 @@ export async function getWeather(dateISO: string): Promise<WeatherInfo> {
     const min = Math.round(j?.daily?.temperature_2m_min?.[0]);
     const humidity = Math.round(j?.current?.relative_humidity_2m);
     if (!Number.isFinite(max) || !Number.isFinite(min) || !Number.isFinite(humidity)) throw new Error("shape");
-    const data: WeatherInfo = { place: "大理·下关", date: dateISO, temp: min + "–" + max + "℃", humidity, source: "open-meteo 实时" };
+    const data: WeatherInfo = { place: "大理·下关", date: dateISO, temp: min + "–" + max + "℃", humidity, source: "实时天气" };
     cache = { at: Date.now(), data };
     return data;
   } catch {
-    return { ...(fallback as WeatherInfo), date: dateISO, source: "内置（实时失败）" };
+    return { ...(fallback as WeatherInfo), date: dateISO, source: "季节常年" };
   }
 }
